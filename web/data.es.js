@@ -1,6 +1,7 @@
 // Contenido del portfolio. TODO anónimo: sin empresa, personas, clientes ni cifras de negocio.
 // Para publicar un caso o una nota nueva basta con añadir un objeto a estas listas.
-window.PORTFOLIO = {
+window.PORTFOLIO_DATA = window.PORTFOLIO_DATA || {};
+window.PORTFOLIO_DATA.es = {
   autor: 'Miquel',
   rol: 'Data Analyst',
 

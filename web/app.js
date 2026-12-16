@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const D = window.PORTFOLIO, U = window.U, reduce = U.reduce;
+  const D = window.PORTFOLIO_DATA[window.I18N.lang], L = window.I18N.ui, U = window.U, reduce = U.reduce;
   const $ = s => document.querySelector(s);
   const COL = {
     ink: '#111111', paper: '#F7F6F1', white: '#FFFFFF', blue: '#1F3BFF', yellow: '#FFE24A',
@@ -112,19 +112,13 @@
     const intro = $('#hero-intro'), outro = $('#hero-outro');
     const caps = [...sec.querySelectorAll('.caption')];
     if (reduce) sec.classList.add('is-static');
-    if (coarse) $('.scroll-hint').textContent = '↓ baja para conectarlos';
+    if (coarse) $('.scroll-hint').textContent = L.hintTouch;
 
     // Patrones ficticios y genéricos: ningún dato real.
-    const CL = [
-      { name: 'clientes que dejan de comprar', short: 'bajas', w: .3 },
-      { name: 'ofertas que nunca se cierran', short: 'ofertas', w: .22 },
-      { name: 'llamadas en la última media hora', short: 'llamadas', w: .18 },
-      { name: 'coste atado a la materia prima', short: 'coste', w: .16 },
-      { name: 'productos que casi nadie pide', short: 'cola larga', w: .14 }
-    ];
+    const CL = [.3, .22, .18, .16, .14].map((w, i) => ({ name: L.clusters[i][0], short: L.clusters[i][1], w }));
     const CENTERS = [[.19, .33], [.47, .28], [.79, .34], [.32, .57], [.65, .56]];
     const BRIDGES = [[0, 1], [0, 3], [1, 2], [2, 4], [3, 4]];
-    const TAGS = ['SQL', 'Python', 'Power BI', 'DAX', 'ERP', 'API', 'CSV', 'PDF', 'Excel', 'llamadas', 'ofertas', 'costes', 'ventas', 'stock', 'facturas', 'correo'];
+    const TAGS = L.skyTags;
 
     let W = 0, H = 0, small = false, pts = [], edges = [], chart = {};
     const mouse = { x: -1e4, y: -1e4, in: false };
@@ -308,14 +302,14 @@
           label(String(cl.n), cl.mid, cl.top - 9, f, cl.rank === 0 ? COL.blue : COL.muted, null);
         });
         const first = CL.find(cl => cl.rank === 0);
-        label('→ decidir aquí', first.mid, first.top - 34, `700 ${small ? 10 : 12}px ${MONO}`, COL.ink, COL.yellow);
+        label(L.decideHere, first.mid, first.top - 34, `700 ${small ? 10 : 12}px ${MONO}`, COL.ink, COL.yellow);
         const ty = Math.max(80, chart.top - 92);
         ctx.font = `800 ${small ? 20 : 28}px ${DISPLAY}`;
         if ('fontStretch' in ctx) ctx.fontStretch = 'condensed';
         ctx.fillStyle = COL.ink; ctx.textAlign = 'left';
-        ctx.fillText('¿DÓNDE MIRAR PRIMERO?', chart.x0, ty);
+        ctx.fillText(L.whereFirst, chart.x0, ty);
         if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
-        label(small ? '1 punto = 1 registro · datos ficticios' : 'cada punto, un registro · agrupados por patrón · datos ficticios', chart.x0, ty + 20, `${small ? 8 : 10}px ${MONO}`, COL.muted, null, 'left');
+        label(small ? L.dotsSmall : L.dotsLarge, chart.x0, ty + 20, `${small ? 8 : 10}px ${MONO}`, COL.muted, null, 'left');
         ctx.globalAlpha = 1;
       }
 
@@ -389,7 +383,8 @@
     };
 
     function tick(t) {
-      const N = nodes.length, k = Math.min(1, W / 900);
+      // Escala por área: en un móvil alto y estrecho los nodos se reparten en vertical en lugar de amontonarse.
+      const N = nodes.length, k = Math.min(1, Math.sqrt(W * H) / 720), small = W < 600;
       for (let i = 0; i < N; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < N; j++) {
@@ -397,7 +392,9 @@
           let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
           if (d2 < 1) { dx = R() - 0.5; dy = R() - 0.5; d2 = 1; }
           if (d2 > 250000) continue;
-          const d = Math.sqrt(d2), f = Math.min(6, 5200 * k * k / d2);
+          // En pantallas pequeñas los casos se empujan más entre sí para que sus etiquetas no se monten.
+          const boost = small && a.kind === 'caso' && b.kind === 'caso' ? 3 : 1;
+          const d = Math.sqrt(d2), f = Math.min(6, 5200 * k * k * boost / d2);
           a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
         }
       }
@@ -417,10 +414,18 @@
     }
 
     // Etiqueta a la derecha del nodo; si no cabe, a la izquierda (gap = distancia al centro).
-    function label(text, x, y, font, color, bg, gap = 0) {
+    // placed: cajas de etiquetas ya dibujadas en este frame; si se pasa, la etiqueta se desplaza en vertical hasta no pisar ninguna.
+    function label(text, x, y, font, color, bg, gap = 0, placed = null) {
       ctx.font = font; ctx.textAlign = 'left';
       const w = ctx.measureText(text).width;
       if (x + w > W - 10) x = x - 2 * gap - w;
+      x = U.clamp(x, 8, W - w - 8);
+      if (placed) {
+        const hit = yy => placed.some(p => x < p.x + p.w + 6 && p.x < x + w + 6 && yy - 12 < p.y + 6 && p.y - 12 < yy + 6);
+        const dy = [0, -18, 18, -36, 36, -54, 54].find(d => !hit(y + d));
+        y += dy === undefined ? 0 : dy;
+        placed.push({ x, y, w });
+      }
       if (bg) { ctx.fillStyle = bg; ctx.fillRect(x - 4, y - 11, w + 8, 16); }
       ctx.fillStyle = color; ctx.fillText(text, x, y + 1);
       return w;
@@ -448,7 +453,7 @@
         ctx.lineWidth = on && focus ? 2 : 1;
         ctx.beginPath(); ctx.moveTo(l.a.x, l.a.y); ctx.lineTo(l.b.x, l.b.y); ctx.stroke();
       }
-      const small = W < 600;
+      const small = W < 600, placed = [];
       nodes.forEach((n, i) => {
         const dim = (hl && !hl.has(n)) || !matches(n);
         ctx.globalAlpha = dim ? 0.15 : 1;
@@ -464,12 +469,13 @@
             [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dy]) => { ctx.moveTo(n.x + dx * (r + 6), n.y + dy * (r + 6)); ctx.lineTo(n.x + dx * (r + 16), n.y + dy * (r + 16)); });
             ctx.stroke();
           }
-          label(n.label, n.x + r + 12, n.y + 4, `800 ${small ? 13 : 16}px ${DISPLAY}`, COL.ink, n === hover ? COL.yellow : COL.white, r + 12);
+          label(n.label, n.x + r + 12, n.y + 4, `800 ${small ? 13 : 16}px ${DISPLAY}`, COL.ink, n === hover ? COL.yellow : COL.white, r + 12, placed);
         } else if (n.kind === 'skill') {
           const on = n === hover || filter === n.id;
           ctx.fillStyle = on ? COL.blue : COL.white; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.2832); ctx.fill();
           ctx.strokeStyle = on ? COL.blue : COL.ink; ctx.lineWidth = 1.5; ctx.stroke();
-          label(n.label, n.x + n.r + 6, n.y + 3, `10px ${MONO}`, on ? COL.blue : COL.muted, null, n.r + 6);
+          // En móvil las herramientas solo llevan nombre cuando están resaltadas: si no, tapan los casos.
+          if (!small || on || (hl && hl.has(n))) label(n.label, n.x + n.r + 6, n.y + 3, `10px ${MONO}`, on ? COL.blue : COL.muted, null, n.r + 6);
         } else {
           const tw = 0.6 + 0.4 * Math.sin(t * 0.003 + i * 2.1);
           ctx.globalAlpha *= tw;
@@ -497,7 +503,7 @@
       else if (n.kind === 'nota') html = `<b>✱ ${U.esc(n.ref.titulo)}</b>${U.esc(n.ref.resumen)}`;
       else {
         const c = [...n.nb].filter(m => m.kind === 'caso').length, no = [...n.nb].filter(m => m.kind === 'nota').length;
-        html = `<b>${U.esc(n.label)}</b><span class="mono">conecta ${c} caso${c === 1 ? '' : 's'} y ${no} nota${no === 1 ? '' : 's'} · clic para filtrar</span>`;
+        html = `<b>${U.esc(n.label)}</b><span class="mono">${L.skillTip(c, no)}</span>`;
       }
       tip.innerHTML = html;
       const tx = Math.min(x + 18, W - 290), ty = y + 18 > H - 100 ? y - 100 : y + 18;
@@ -529,10 +535,10 @@
 
     // Filtros por tipo y vista de lista
     const fbox = $('#filters'), list = $('#case-list');
-    fbox.innerHTML = `<button type="button" class="chip on" data-f="">Todos</button>` +
+    fbox.innerHTML = `<button type="button" class="chip on" data-f="">${L.all}</button>` +
       Object.entries(D.tipos).filter(([t]) => D.casos.some(c => c.tipo === t))
         .map(([t, c]) => `<button type="button" class="chip" data-f="${U.esc(t)}"><i style="background:${c}"></i>${U.esc(t)}</button>`).join('') +
-      `<button type="button" class="chip view" id="view-toggle">☰ ver como lista</button>`;
+      `<button type="button" class="chip view" id="view-toggle">${L.asList}</button>`;
     function setFilter(f) {
       filter = f || null;
       fbox.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', (b.dataset.f || null) === filter));
@@ -541,17 +547,12 @@
     fbox.addEventListener('click', e => {
       const b = e.target.closest('.chip');
       if (!b) return;
-      if (b.id === 'view-toggle') {
-        const toList = list.hidden;
-        list.hidden = !toList; wrap.hidden = toList;
-        b.textContent = toList ? '✱ ver el mapa' : '☰ ver como lista';
-        return;
-      }
+      if (b.id === 'view-toggle') { showList(list.hidden); return; }
       setFilter(b.dataset.f);
     });
     function renderList() {
       const cs = D.casos.filter(c => !filter || (filter.startsWith('s:') ? c.etiquetas.includes(filter.slice(2)) : c.tipo === filter));
-      list.innerHTML = `<table class="tbl"><thead><tr><th></th><th>Caso</th><th>Tipo</th><th>Herramientas</th><th>Demo</th></tr></thead><tbody>` +
+      list.innerHTML = `<table class="tbl"><thead><tr><th></th><th>${L.thCase}</th><th>${L.thType}</th><th>${L.thTools}</th><th>${L.thDemo}</th></tr></thead><tbody>` +
         cs.map((c, i) => `<tr data-id="${c.id}" tabindex="0">
           <td>${String(i + 1).padStart(2, '0')}</td>
           <td><strong>${U.esc(c.titulo)}</strong><small>${U.esc(c.resumen)}</small></td>
@@ -563,14 +564,24 @@
     list.addEventListener('keydown', e => { const r = e.target.closest('tr[data-id]'); if (r && e.key === 'Enter') openCase(r.dataset.id); });
     renderList();
 
+    // En el móvil la lista va primero: los nodos son pequeños para el dedo y el mapa queda como opción.
+    function showList(on) {
+      list.hidden = !on; wrap.hidden = on;
+      $('#view-toggle').textContent = on ? L.asMap : L.asList;
+      if (!on) refit();
+    }
+    function refit() {
+      const oldW = W, oldH = H;
+      ({ W, H } = fitCanvas(cv));
+      if (!oldW || !oldH) nodes.forEach(n => { n.x = W / 2 + (R() - 0.5) * W * 0.6; n.y = H / 2 + (R() - 0.5) * H * 0.6; });
+      else nodes.forEach(n => { n.x *= W / oldW; n.y *= H / oldH; });
+    }
+    if (matchMedia('(max-width: 560px)').matches) showList(true);
+
     let rt;
     addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = setTimeout(() => {
-        const oldW = W, oldH = H;
-        ({ W, H } = fitCanvas(cv));
-        nodes.forEach(n => { n.x *= W / (oldW || W); n.y *= H / (oldH || H); });
-      }, 150);
+      rt = setTimeout(() => { if (!wrap.hidden) refit(); }, 150);
     });
     if (reduce) { for (let i = 0; i < 400; i++) tick(i * 16); draw(0); }
     else loopWhileVisible(wrap, draw);
@@ -600,7 +611,7 @@
   function openDrawer(html, hash) {
     lastFocus = document.activeElement;
     body.innerHTML = html;
-    dtab.textContent = `Ficha · ${hash} · ${coords(hash)}`;
+    dtab.textContent = `${L.card} · ${hash} · ${coords(hash)}`;
     drawer.scrollTop = 0;
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add('on'));
@@ -620,24 +631,29 @@
     history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
+  // Texto oscuro sobre colores claros (amarillo, gris), blanco sobre el resto.
+  function isLight(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+  }
   function openCase(id) {
     const c = D.casos.find(x => x.id === id);
     if (!c) return;
     const sec = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
-    const light = c.tipo === 'Finanzas' || c.tipo === 'Documentación';
+    const light = isLight(D.tipos[c.tipo]);
     openDrawer(`
-      <p class="tag mono" style="background:${D.tipos[c.tipo]};color:${light ? '#111' : '#fff'}">${U.esc(c.tipo)} · caso</p>
+      <p class="tag mono" style="background:${D.tipos[c.tipo]};color:${light ? '#111' : '#fff'}">${U.esc(c.tipo)} · ${L.caseTag}</p>
       <h2 id="drawer-title">${U.esc(c.titulo)}</h2>
       <p class="lead">${U.esc(c.resumen)}</p>
       <div class="tags">${c.etiquetas.map(t => `<span>${U.esc(t)}</span>`).join('')}</div>
       ${c.demo ? '<div class="demo" id="demo-root"></div>' : ''}
       <dl class="case-body">
-        ${sec('Contexto', U.esc(c.contexto))}
-        ${sec('Reto', U.esc(c.reto))}
-        ${sec('Enfoque', `<ul>${c.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
-        ${sec('Resultado', U.esc(c.resultado))}
-        ${sec('Cómo lo validé', U.esc(c.validacion))}
-        ${sec('Lo que aprendí', `<blockquote>${U.esc(c.aprendizaje)}</blockquote>`)}
+        ${sec(L.sec.contexto, U.esc(c.contexto))}
+        ${sec(L.sec.reto, U.esc(c.reto))}
+        ${sec(L.sec.enfoque, `<ul>${c.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
+        ${sec(L.sec.resultado, U.esc(c.resultado))}
+        ${sec(L.sec.validacion, U.esc(c.validacion))}
+        ${sec(L.sec.aprendizaje, `<blockquote>${U.esc(c.aprendizaje)}</blockquote>`)}
       </dl>`, c.id);
     if (c.demo && window.DEMOS[c.demo]) window.DEMOS[c.demo]($('#demo-root'));
   }
@@ -645,31 +661,31 @@
     const n = D.notas.find(x => x.id === id);
     if (!n) return;
     openDrawer(`
-      <p class="tag mono" style="background:var(--red)">✱ Nota corta</p>
+      <p class="tag mono" style="background:var(--red)">${L.note}</p>
       <h2 id="drawer-title">${U.esc(n.titulo)}</h2>
       <p class="lead">${U.esc(n.resumen)}</p>
       <div class="tags">${n.etiquetas.map(t => `<span>${U.esc(t)}</span>`).join('')}</div>
-      <p class="soon">✱ Nota en preparación.</p>`, n.id);
+      <p class="soon">${L.noteSoon}</p>`, n.id);
   }
   function openProject(id) {
     const p = D.proyectos.find(x => x.id === id);
     if (!p) return;
     const sec = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
     openDrawer(`
-      <p class="tag mono" style="background:var(--blue)">Proyecto personal · ${U.esc(p.tipo)}</p>
+      <p class="tag mono" style="background:var(--blue)">${L.project} · ${U.esc(p.tipo)}</p>
       <h2 id="drawer-title">${U.esc(p.titulo)}</h2>
       <p class="lead">${U.esc(p.resumen)}</p>
       <div class="tags">${p.etiquetas.map(t => `<span>${U.esc(t)}</span>`).join('')}</div>
       ${p.imagen ? `<figure class="proj-fig"><img src="${p.imagen.src}" alt="${U.esc(p.imagen.alt)}"><figcaption class="mono">${U.esc(p.imagen.pie)}</figcaption></figure>` : ''}
       ${p.demo ? '<div class="demo" id="demo-root"></div>' : ''}
       <dl class="case-body">
-        ${sec('Pregunta', U.esc(p.pregunta))}
-        ${sec('Enfoque', `<ul>${p.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
-        ${sec('Resultado', U.esc(p.resultado))}
-        ${sec('Qué encontré', U.esc(p.hallazgo))}
-        ${sec('Cómo lo validé', U.esc(p.validacion))}
-        ${sec('Límites', U.esc(p.limites))}
-        ${sec('Lo que aprendí', `<blockquote>${U.esc(p.aprendizaje)}</blockquote>`)}
+        ${sec(L.sec.pregunta, U.esc(p.pregunta))}
+        ${sec(L.sec.enfoque, `<ul>${p.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
+        ${sec(L.sec.resultado, U.esc(p.resultado))}
+        ${sec(L.sec.hallazgo, U.esc(p.hallazgo))}
+        ${sec(L.sec.validacion, U.esc(p.validacion))}
+        ${sec(L.sec.limites, U.esc(p.limites))}
+        ${sec(L.sec.aprendizaje, `<blockquote>${U.esc(p.aprendizaje)}</blockquote>`)}
       </dl>
       ${p.fuente ? `<p class="foot mono" style="margin-top:24px">${U.esc(p.fuente)}</p>` : ''}`, p.id);
     if (p.demo && window.DEMOS[p.demo]) window.DEMOS[p.demo]($('#demo-root'));
@@ -705,7 +721,7 @@
           <span class="proj-q">${U.esc(p.pregunta)}</span>
           ${i === 0 ? `<span class="proj-sum">${U.esc(p.resumen)}</span>` : ''}
           <span class="proj-stats">${p.cifras.map(([v, l]) => `<span><b>${U.esc(v)}</b><small class="mono">${U.esc(l)}</small></span>`).join('')}</span>
-          <span class="proj-foot mono"><span>${p.etiquetas.slice(0, 4).map(U.esc).join(' · ')}</span><span class="go">Abrir ficha →</span></span>
+          <span class="proj-foot mono"><span>${p.etiquetas.slice(0, 4).map(U.esc).join(' · ')}</span><span class="go">${L.openCard}</span></span>
         </span>
       </button>`).join('');
     grid.addEventListener('click', e => { const b = e.target.closest('.proj'); if (b) openProject(b.dataset.id); });
@@ -714,9 +730,20 @@
   }
 
   function initNav() {
-    const links = [...document.querySelectorAll('.nav a')];
+    const nav = $('.nav'), links = [...nav.querySelectorAll('a')];
+    // En pantallas estrechas el menú se desplaza: difumina el borde si queda algo a la derecha
+    // y mantiene visible el enlace de la sección actual.
+    const hint = () => nav.classList.toggle('more', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+    nav.addEventListener('scroll', hint, { passive: true });
+    addEventListener('resize', hint);
+    hint();
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.dataset.nav === e.target.dataset.nav));
+      if (!e.isIntersecting) return;
+      links.forEach(a => {
+        const on = a.dataset.nav === e.target.dataset.nav;
+        a.classList.toggle('on', on);
+        if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      });
     }), { rootMargin: '-45% 0px -50% 0px' });
     document.querySelectorAll('main > section').forEach(s => io.observe(s));
   }
@@ -733,8 +760,13 @@
   initProjects();
   initNav();
 
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (D.casos.some(c => c.id === h)) openCase(h);
-  else if (D.notas.some(n => n.id === h)) openNote(h);
-  else if (D.proyectos.some(p => p.id === h)) openProject(h);
+  // Enlaces directos a una ficha (#id): al cargar y también al seguir un enlace sin recargar.
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (D.casos.some(c => c.id === h)) openCase(h);
+    else if (D.notas.some(n => n.id === h)) openNote(h);
+    else if (D.proyectos.some(p => p.id === h)) openProject(h);
+  }
+  addEventListener('hashchange', route);
+  route();
 })();

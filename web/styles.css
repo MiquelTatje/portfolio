@@ -66,16 +66,23 @@ main { position: relative; z-index: 1; }
   font: 900 20px var(--display); font-stretch: 62%; background: var(--ink); color: var(--yellow);
 }
 .who { display: flex; align-items: center; padding: 0 18px; border-right: 1px solid var(--line); white-space: nowrap; }
-.nav { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav { position: relative; display: flex; min-width: 0; margin-right: auto; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
+/* Pista de que el menú sigue a la derecha cuando no cabe entero. */
+.nav.more { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
 .nav a { display: flex; align-items: center; flex: none; white-space: nowrap; padding: 0 18px; text-decoration: none; color: var(--muted); border-right: 1px solid var(--line); transition: color .15s, background .15s; }
 .nav a:hover { color: var(--ink); background: var(--white); }
 .nav a.on { color: var(--ink); box-shadow: inset 0 -3px 0 var(--blue); }
 .found { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 18px; color: var(--muted); white-space: nowrap; border-left: 1px solid var(--line); }
 .found b { color: var(--ink); background: var(--yellow); padding: 0 6px; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
 .found.bump b { background: var(--blue); color: var(--white); }
+.lang { display: flex; flex: none; border-left: 1px solid var(--line); }
+.lang a { display: flex; align-items: center; padding: 0 12px; text-decoration: none; color: var(--muted); cursor: pointer; transition: color .15s, background .15s; }
+.lang a + a { border-left: 1px solid var(--line); }
+.lang a:hover { color: var(--ink); background: var(--white); }
+.lang a.on { color: var(--ink); background: var(--yellow); font-weight: 700; }
 @media (max-width: 860px) { .who { display: none; } }
-@media (max-width: 560px) { .nav a { padding: 0 10px; } .found { font-size: 0; padding: 0 10px; } .found b { font-size: 12px; } }
+@media (max-width: 560px) { .nav a { padding: 0 10px; } .lang a { padding: 0 9px; } .found { font-size: 0; padding: 0 10px; } .found b { font-size: 12px; } }
 
 /* ---------- hero ---------- */
 .hero { height: 440vh; position: relative; }
@@ -87,7 +94,7 @@ main { position: relative; z-index: 1; }
   font-family: var(--display); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
   font-size: clamp(48px, 11vw, 170px); line-height: .86; letter-spacing: -.01em; margin: 18px 0 22px;
 }
-@media (max-width: 560px) { .hero-lead { font-size: 14vw; } }
+@media (max-width: 560px) { .hero-lead { font-size: 14vw; } :lang(en) .hero-lead { font-size: 12.4vw; } }
 .hero-lead, .caption p { text-shadow: 0 0 12px var(--paper), 0 0 4px var(--paper); }
 .scroll-hint { font-size: 12px; animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(6px); } }
@@ -181,6 +188,12 @@ h2 {
 .tbl .t i { width: 10px; height: 10px; border: 1px solid var(--ink); border-radius: 50%; display: inline-block; }
 .tbl strong { font-size: 17px; }
 .tbl small { display: block; color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) {
+  .constellation-wrap { height: min(88vh, 680px); }
+  .tbl thead, .tbl td:first-child, .tbl td:nth-child(n+3) { display: none; }
+  .tbl td { padding: 12px 14px; }
+  .tbl strong { font-size: 16px; }
+}
 
 /* ---------- notas ---------- */
 .notas { padding: 28px 0; border-block: var(--b); background: var(--white); overflow: hidden; }
@@ -281,6 +294,18 @@ h2 {
 .profile { position: sticky; top: calc(var(--top) + 24px); background: var(--white); border: var(--b); box-shadow: var(--shadow); }
 .profile-head { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
 .profile-head span:last-child { color: var(--yellow); }
+.profile-id { display: flex; align-items: center; gap: 18px; padding: 16px 14px; border-bottom: var(--b); }
+/* Retrato en pixel art: marco de "placa" sobre una cuadrícula, como un píxel ampliado del cielo. */
+.avatar {
+  flex: none; width: 116px; height: 116px; border: var(--b); box-shadow: 3px 3px 0 var(--ink); overflow: hidden;
+  background-color: var(--yellow);
+  background-image: linear-gradient(rgba(17,17,17,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(17,17,17,.08) 1px, transparent 1px);
+  background-size: 14.5px 14.5px;
+}
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; transform: translateY(4%) scale(1.06); transition: transform .25s steps(3); }
+.profile:hover .avatar img { transform: translateY(0) scale(1.1); }
+.pid-name { margin: 0; font: 800 28px/1 var(--display); font-stretch: 75%; text-transform: uppercase; }
+.pid-role { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
 .profile dl > div { display: grid; grid-template-columns: 110px 1fr; border-bottom: 1px solid var(--line); }
 .profile dt { font: 600 10.5px var(--mono); text-transform: uppercase; color: var(--muted); padding: 12px 14px; }
 .profile dd { margin: 0; padding: 9px 14px 9px 0; line-height: 1.45; font-size: 16px; }
@@ -307,6 +332,11 @@ h2 {
 
 /* ---------- contacto ---------- */
 .contacto h2 { font-size: clamp(64px, 12vw, 190px); }
+@media (max-width: 560px) {
+  .contacto h2 { font-size: 14vw; }
+  /* El correo es largo: que quepa con margen y su sombra en pantallas de 360 px. */
+  .contact-links .btn { font-size: clamp(14px, 4.4vw, 17px); padding-inline: 18px; max-width: 100%; overflow-wrap: anywhere; }
+}
 .contact-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
 .foot { margin-top: 80px; font-size: 11px; color: var(--muted); }
 
@@ -370,7 +400,7 @@ input[type=range] { accent-color: var(--blue); width: 190px; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .cell { opacity: 0; animation: fade .3s steps(3) forwards; }
 @keyframes fade { to { opacity: 1; } }
-.cell:hover { stroke: var(--blue); stroke-width: 2.5; }
+.cell:hover, .cell.sel { stroke: var(--blue); stroke-width: 2.5; }
 
 .bars { padding: 0 14px; }
 .bars .row { display: grid; grid-template-columns: 92px 1fr 84px; gap: 12px; align-items: center; margin: 12px 0; font-size: 14px; }

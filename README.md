@@ -9,8 +9,10 @@ PORTFOLIO.md     Borrador de contenido, reglas de anonimización (§2) y decisio
 web/
   index.html     Estructura de la página
   styles.css     Estilo: universo de datos sobre papel (Archivo + Martian Mono)
-  data.js        Contenido: casos, proyectos personales, apps y notas. Para publicar algo nuevo, añadir un objeto aquí
-  img/           Imágenes de los proyectos personales
+  i18n.js        Idioma (es / en), textos de la interfaz y de las demos, y textos fijos del HTML en inglés
+  data.es.js     Contenido en español: casos, proyectos personales, apps y notas
+  data.en.js     El mismo contenido en inglés, con los mismos ids y en el mismo orden
+  img/           Avatar, imagen para compartir (og.png) e imágenes de los proyectos personales
   demos.js       Mini demos interactivas de los casos y proyectos (SVG)
   app.js         Animaciones: cielo, portada, mapa de casos, ficha lateral
 ```
@@ -32,9 +34,17 @@ Y abrir <http://localhost:8765>. (Abrir `index.html` con doble clic también fun
 La web se publica en GitHub Pages con el workflow `.github/workflows/pages.yml`: cada push a `main` sube la carpeta `web/` tal cual.
 Dirección: <https://miqueltatje.github.io/portfolio/>.
 
+## Idiomas
+
+La web está en español y en inglés, con un selector ES / EN en la barra superior.
+El idioma sale de `?lang=es|en` en la dirección, después de la última elección guardada y, si no hay, del idioma del navegador (español o catalán → español; el resto → inglés).
+El HTML está escrito en español; cada texto fijo lleva `data-i18n` y su versión inglesa está en `i18n.js`.
+Si falta una clave, la consola lo avisa con `[i18n] falta la clave`.
+
 ## Antes de publicar una entrada
 
 Pasar la checklist de anonimización de `PORTFOLIO.md` §2. Ante la duda, quitar la cifra o el nombre.
+Añadir la entrada en `data.es.js` y en `data.en.js`, con el mismo id.
 
 ## Pendiente
 
