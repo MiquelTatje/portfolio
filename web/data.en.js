@@ -38,6 +38,28 @@ window.PORTFOLIO_DATA.en = {
       aprendizaje: 'The most sophisticated model does not always win. Proving it with data earns more credibility than using it.'
     },
     {
+      id: 'margen-recomendado',
+      titulo: 'Recommended margin system for sales quotes',
+      corto: 'Pricing',
+      tipo: 'Analytics',
+      destacado: true,
+      demo: 'pricing',
+      etiquetas: ['SQL', 'Python', 'Statistics'],
+      resumen: 'A reference margin for every quote line, calculated from data, and an honest measure of what it achieves.',
+      contexto: 'An industrial company with thousands of items. Each salesperson set the margin of every quote at their own discretion, with a lot of spread between similar quotes.',
+      reto: 'Give salespeople, at the moment of quoting, a reference margin that helps win more quotes without giving margin away, and that can be explained.',
+      enfoque: [
+        'Starting margin: the actual margin of the last 12 months of deliveries by technical product family, recalculated every night.',
+        'Adjustments in margin points by customer and deal: region, channel, country, item turnover and quantity tier.',
+        'Cost adjusted by ABC-XYZ class and technical features, to offset the tendency to cut the price too far.',
+        'Statistical analysis of the catalog and the quote history to propose the coefficients. Sales management signs them off.',
+        'A minimum margin per family that warns but does not block: the salesperson always decides.'
+      ],
+      resultado: 'Salespeople see the recommended margin and a traffic light while they prepare the quote. Since it has been in use, quote conversion and the margin obtained have improved, according to the company itself.',
+      validacion: 'I now measure its effect with a conversion model per quote line. Comparing before and after is not enough: the market and the configuration change at the same time, so that comparison does not prove the cause.',
+      aprendizaje: 'A recommendation that learns from its own results can drift: if quotes go out below it, the reference drops with them. Discounts have to be measured, not absorbed.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Group consolidation and bridge to the accounting result',
       corto: 'Bridge to accounting',

@@ -38,6 +38,28 @@ window.PORTFOLIO_DATA.es = {
       aprendizaje: 'El modelo más sofisticado no siempre gana. Demostrarlo con datos da más credibilidad que usarlo.'
     },
     {
+      id: 'margen-recomendado',
+      titulo: 'Sistema de margen recomendado para ofertas',
+      corto: 'Pricing',
+      tipo: 'Analítica',
+      destacado: true,
+      demo: 'pricing',
+      etiquetas: ['SQL', 'Python', 'Estadística'],
+      resumen: 'Un margen de referencia para cada línea de oferta, calculado con datos, y la medida honesta de lo que consigue.',
+      contexto: 'Una empresa industrial con miles de artículos. Cada comercial fijaba el margen de cada oferta a su criterio, con mucha dispersión entre ofertas parecidas.',
+      reto: 'Dar al comercial, en el momento de ofertar, un margen de referencia que ayude a cerrar más ofertas sin regalar margen, y que se pueda explicar.',
+      enfoque: [
+        'Margen de partida: el margen real de las entregas de los últimos 12 meses por familia técnica de producto, recalculado cada noche.',
+        'Ajustes en puntos de margen según el cliente y la operación: zona, canal, país, rotación del artículo y tramo de cantidad.',
+        'Coste ajustado por clase ABC-XYZ y características técnicas, para compensar la tendencia a bajar demasiado el precio.',
+        'Análisis estadístico del catálogo y del historial de ofertas para proponer los coeficientes. La dirección comercial los valida.',
+        'Un margen mínimo por familia que avisa, pero no bloquea: el comercial siempre decide.'
+      ],
+      resultado: 'El comercial ve el margen recomendado y un semáforo mientras prepara la oferta. Desde que se usa, la conversión de ofertas y el margen obtenido han mejorado, según la propia empresa.',
+      validacion: 'Ahora mido su efecto con un modelo de conversión por línea de oferta. Comparar antes y después no basta: el mercado y la configuración cambian a la vez, así que esa comparación no demuestra la causa.',
+      aprendizaje: 'Una recomendación que aprende de sus propios resultados puede ir a la deriva: si se oferta por debajo, la referencia baja con ella. El descuento hay que medirlo, no absorberlo.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Consolidado de grupo y puente al resultado contable',
       corto: 'Puente a contabilidad',

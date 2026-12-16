@@ -69,7 +69,16 @@
       clFollow: k => `Seguir solo el <b class="k mono">${k}</b> mejor puntuado`, clRangeAria: 'Porcentaje de ofertas mejor puntuadas',
       clTop: 'éxito de esas ofertas', clAllRate: 'éxito de todas', clPerfect: 'calibración perfecta', clFollowed: 'ofertas que sigues',
       clX: 'probabilidad prevista',
-      clNote: 'Cada punto es un 10 % de las ofertas. Si caen sobre la diagonal, una probabilidad del 40 % significa de verdad 4 de cada 10.'
+      clNote: 'Cada punto es un 10 % de las ofertas. Si caen sobre la diagonal, una probabilidad del 40 % significa de verdad 4 de cada 10.',
+      prTitle: 'Margen recomendado · qué pasa si se oferta por debajo', prAria: 'Margen recomendado y margen real durante 36 meses',
+      prDisc: 'descuento sobre el recomendado:', prDiscAria: 'Puntos de descuento sobre el margen recomendado', prPts: 'pts',
+      prAnchor: 'Anclar la referencia', prFree: 'Volver a la base móvil', prEnd: 'recomendado en el mes 36',
+      prRec: 'recomendado', prReal: 'margen real', prStart: 'inicio',
+      prDrift: d => `✗ La referencia se va a la deriva: ${d} puntos menos en tres años, sin que nadie lo decida.`,
+      prStable: '✓ Los ajustes compensan el descuento: la referencia se mantiene.',
+      prRise: d => `↑ Sin descuento, la referencia sube sola: ${d} puntos más en tres años. El bucle funciona en los dos sentidos.`,
+      prAnchored: d => `✓ Anclada, la referencia no se mueve y el descuento queda a la vista: ${d} puntos por oferta.`,
+      prNote: 'Base = margen real medio de los 12 meses anteriores. Los ajustes suman 1 punto. Datos ficticios.'
     },
     en: {
       hintTouch: '↓ scroll to connect them',
@@ -122,7 +131,16 @@
       clFollow: k => `Follow only the top <b class="k mono">${k}</b> by score`, clRangeAria: 'Share of top-scored quotes',
       clTop: 'success of those quotes', clAllRate: 'success of all', clPerfect: 'perfect calibration', clFollowed: 'quotes you follow',
       clX: 'predicted probability',
-      clNote: 'Each dot is 10% of the quotes. If they sit on the diagonal, a 40% probability really means 4 out of 10.'
+      clNote: 'Each dot is 10% of the quotes. If they sit on the diagonal, a 40% probability really means 4 out of 10.',
+      prTitle: 'Recommended margin · what happens when quotes go out below it', prAria: 'Recommended margin and actual margin over 36 months',
+      prDisc: 'discount on the recommendation:', prDiscAria: 'Discount points on the recommended margin', prPts: 'pts',
+      prAnchor: 'Anchor the reference', prFree: 'Back to the rolling base', prEnd: 'recommended in month 36',
+      prRec: 'recommended', prReal: 'actual margin', prStart: 'start',
+      prDrift: d => `✗ The reference drifts: ${d} points lower in three years, without anyone deciding it.`,
+      prStable: '✓ The adjustments offset the discount: the reference holds.',
+      prRise: d => `↑ With no discount, the reference climbs on its own: ${d} points higher in three years. The loop works both ways.`,
+      prAnchored: d => `✓ Anchored, the reference stays put and the discount is out in the open: ${d} points per quote.`,
+      prNote: 'Base = average actual margin of the previous 12 months. Adjustments add 1 point. Fictitious data.'
     }
   };
 

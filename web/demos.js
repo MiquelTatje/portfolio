@@ -450,5 +450,74 @@
     onNarrowChange(root, render);
   }
 
-  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion };
+  /* ---------- Margen recomendado: la base móvil se come el descuento (datos ficticios) ---------- */
+  function pricing(root) {
+    // Base = margen real medio de los 12 meses anteriores. Recomendado = base + ajustes (1 punto).
+    // El comercial oferta "d" puntos por debajo y ese margen real alimenta la base de los meses siguientes.
+    const M = 36, START = 30, ADJ = 1, noise = (() => { const R = U.rng(7); return Array.from({ length: M }, () => (R() - 0.5) * 0.6); })();
+    let anchored = false;
+    function simulate(d) {
+      const real = Array(12).fill(START), rec = [];
+      for (let t = 0; t < M; t++) {
+        const base = anchored ? START : mean(real.slice(-12));
+        rec.push(base + ADJ);
+        real.push(base + ADJ - d + noise[t]);
+      }
+      return { rec, real: real.slice(12) };
+    }
+    root.innerHTML = head(L.prTitle) + `
+      <svg role="img" aria-label="${L.prAria}"></svg>
+      <div class="demo-ctrl">
+        <label class="mono full">${L.prDisc} <b class="k"></b>
+          <input type="range" min="0" max="4" step="0.5" value="2.5" aria-label="${L.prDiscAria}"></label>
+        <button class="chip anc" type="button">${L.prAnchor}</button>
+        <div class="score"><div><b class="end"></b><span>${L.prEnd}</span></div></div>
+      </div>
+      <p class="verdict"></p>
+      <p class="demo-note mono">${L.prNote}</p>`;
+    const svg = root.querySelector('svg'), inp = root.querySelector('input'), btn = root.querySelector('.anc');
+    let first = true;
+    function render() {
+      const d = +inp.value, { rec, real } = simulate(d);
+      const narrow = root.clientWidth < 520, W = narrow ? 360 : 600, H = 270;
+      const X0 = 34, X1 = W - 10, Y0 = 16, Y1 = H - 52, lo = 14, hi = 38;
+      const x = m => X0 + (X1 - X0) * m / (M - 1), y = v => Y1 - (Y1 - Y0) * (U.clamp(v, lo, hi) - lo) / (hi - lo);
+      const anim = first ? 'draw' : '';
+      let g = '';
+      for (let v = lo; v <= hi; v += 4) {
+        g += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${C.line}"/>`;
+        g += `<text x="${X0 - 6}" y="${y(v) + 4}" fill="${C.muted}" font-size="10" text-anchor="end" ${MONO}>${v}</text>`;
+      }
+      for (let m = 0; m < M; m += narrow ? 12 : 6) g += `<text x="${x(m)}" y="${Y1 + 18}" fill="${C.muted}" font-size="10" text-anchor="middle" ${MONO}>${L.btMonth}${m + 1}</text>`;
+      g += `<line x1="${X0}" x2="${X1}" y1="${y(START + ADJ)}" y2="${y(START + ADJ)}" stroke="${C.muted}" stroke-dasharray="4 4"/>`;
+      // Hueco entre recomendado y real: el descuento que se ve en cada oferta.
+      g += `<polygon fill="${U.rgba(C.yellow, 0.45)}" points="${poly(rec.map((v, m) => [x(m), y(v)]).concat(real.map((v, m) => [x(m), y(v)]).reverse()))}"/>`;
+      g += `<polyline class="${anim}" pathLength="1" fill="none" stroke="${C.text}" stroke-width="1.6" points="${poly(real.map((v, m) => [x(m), y(v)]))}"/>`;
+      g += `<polyline class="${anim}" style="animation-delay:.3s" pathLength="1" fill="none" stroke="${C.signal}" stroke-width="2.6" points="${poly(rec.map((v, m) => [x(m), y(v)]))}"/>`;
+      g += `<g font-size="11" ${MONO}><text x="${X0}" y="${Y1 + 40}"><tspan fill="${C.signal}">— ${L.prRec}</tspan><tspan fill="${C.text}" dx="12">— ${L.prReal}</tspan><tspan fill="${C.muted}" dx="12">-- ${L.prStart}</tspan></text></g>`;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = g;
+      first = false;
+
+      const drift = rec[M - 1] - rec[0];
+      root.querySelector('.k').textContent = `${U.fmt(d, 1)} ${L.prPts}`;
+      root.querySelector('.end').textContent = pct(U.fmt(rec[M - 1], 1));
+      const v = root.querySelector('.verdict');
+      if (anchored) { v.className = 'verdict ok'; v.textContent = L.prAnchored(U.fmt(d, 1)); }
+      else if (drift < -0.5) { v.className = 'verdict ko'; v.textContent = L.prDrift(U.fmt(-drift, 1)); }
+      else if (drift > 0.5) { v.className = 'verdict'; v.textContent = L.prRise(U.fmt(drift, 1)); }
+      else { v.className = 'verdict ok'; v.textContent = L.prStable; }
+    }
+    inp.addEventListener('input', render);
+    btn.addEventListener('click', () => {
+      anchored = !anchored;
+      btn.textContent = anchored ? L.prFree : L.prAnchor;
+      btn.classList.toggle('on', anchored);
+      render();
+    });
+    render();
+    onNarrowChange(root, render);
+  }
+
+  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing };
 })();

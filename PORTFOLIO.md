@@ -152,6 +152,15 @@ Plantilla: **Contexto → Reto → Enfoque → Resultado → Cómo lo validé �
 - **Qué hice.** Analizar el código del job y combinarlo con la grabación paso a paso en un manual técnico.
 - **Aprendizaje.** Documentar también es reducir riesgo.
 
+### 3.10 Sistema de margen recomendado para ofertas ★
+*Etiquetas: analítica · SQL · Python · estadística · demo: deriva del margen*
+
+- **Contexto.** Cada comercial fijaba el margen de cada oferta a su criterio, con mucha dispersión.
+- **Qué hice.** Diseñar la lógica (margen real de 12 meses por familia técnica más ajustes por cliente y operación, coste ajustado, margen mínimo que avisa) y el análisis estadístico que propone los coeficientes.
+  Ahora mido su efecto con un modelo de conversión por línea de oferta.
+- **No incluir.** Cifras de conversión, margen o ingresos (son del negocio), nombres de tablas o campos del ERP, y que lo programé en el ERP (no lo hice yo).
+- **Aprendizaje.** Una recomendación que aprende de sus propios resultados puede ir a la deriva.
+
 ---
 
 ## 4. Notas cortas candidatas (sacadas de los proyectos)
