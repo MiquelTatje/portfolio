@@ -83,6 +83,29 @@ window.PORTFOLIO_DATA.en = {
       aprendizaje: 'An integration is designed by deciding which system owns each piece of data. Adoption, by adapting the tool to how people work.'
     },
     {
+      id: 'sistema-bi',
+      titulo: 'A company-wide BI system built from scratch',
+      corto: 'BI from scratch',
+      tipo: 'BI',
+      destacado: true,
+      demo: 'rls',
+      etiquetas: ['Power BI', 'DAX', 'ETL', 'SQL'],
+      resumen: 'From scattered figures in spreadsheets to a BI system every department uses, with its ETL, its models, its security and its documentation.',
+      contexto: 'When I started as an analyst there was no corporate BI. Each department pulled its numbers from the ERP and from spreadsheets, and other companies in the group ran different ERPs.',
+      reto: 'Give each department its figures without redoing the work for every report, keep the system refreshing on its own and make sure each person only sees what they should.',
+      enfoque: [
+        'ETL from the ERP and from the other companies\' monthly Excel files into a database of our own.',
+        'Semantic models per department that feed several reports and enable self-service.',
+        'About fifteen reports built end to end: data model, DAX and performance.',
+        'Row-level security: fixed roles per group and, where needed, dynamic security based on the signed-in user.',
+        'When a KPI needed data that did not exist, an ERP input screen for the key user to enter it and custom tables to store it.',
+        'Organization-wide Power BI administration: dataflows, capacity and refreshes.'
+      ],
+      resultado: 'A system every department uses, from management to purchasing, with a single source for each figure. The executive committee\'s tracking report, which used to be prepared by hand, now comes out of the same system.',
+      validacion: 'Every report is checked against the ERP before it is published, and every model has its documentation.',
+      aprendizaje: 'One good model per department is worth more than many reports: every new report starts from something already validated.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Group consolidation and bridge to the accounting result',
       corto: 'Bridge to accounting',

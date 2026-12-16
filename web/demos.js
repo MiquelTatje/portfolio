@@ -566,5 +566,43 @@
     render();
   }
 
-  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing, crm };
+  /* ---------- Seguridad por filas: el mismo informe, cada persona ve sus filas (datos ficticios) ---------- */
+  function rls(root) {
+    // [unidad, zona, comercial, ventas en miles]
+    const ROWS = [['A', L.rlsZones[0], 'Ana', 184], ['A', L.rlsZones[1], 'Luis', 96], ['B', L.rlsZones[0], 'Ana', 142],
+      ['B', L.rlsZones[2], 'Marta', 211], ['B', L.rlsZones[1], 'Luis', 77], ['C', L.rlsZones[2], 'Marta', 128],
+      ['C', L.rlsZones[0], 'Luis', 65], ['A', L.rlsZones[2], 'Ana', 119]];
+    // Quién mira: rol fijo (dirección, responsable de unidad) o regla dinámica por el usuario que inicia sesión.
+    const USERS = [
+      { rule: null, see: () => true },
+      { rule: `[${L.rlsCols[0]}] = "B"`, see: r => r[0] === 'B' },
+      { rule: '[Email] = USERPRINCIPALNAME()', see: r => r[2] === 'Ana', dyn: true },
+      { rule: '[Email] = USERPRINCIPALNAME()', see: r => r[2] === 'Luis', dyn: true }
+    ];
+    let sel = 0;
+    root.innerHTML = head(L.rlsTitle) + `
+      <div class="demo-ctrl" style="margin-top:0;margin-bottom:10px"><div class="seg-btns">${L.rlsUsers.map((u, i) =>
+        `<button type="button" class="chip" data-u="${i}">${u}</button>`).join('')}</div></div>
+      <div class="rls">
+        <p class="rls-rule mono"></p>
+        <table class="rls-tbl"><thead><tr>${L.rlsCols.map((c, i) => `<th${i === 3 ? ' class="n"' : ''}>${c}</th>`).join('')}</tr></thead><tbody></tbody>
+          <tfoot><tr><td colspan="3">${L.rlsTotal}</td><td class="n tot"></td></tr></tfoot></table>
+      </div>
+      <p class="verdict"></p>`;
+    const tbody = root.querySelector('tbody'), rule = root.querySelector('.rls-rule');
+    function render() {
+      const u = USERS[sel], vis = ROWS.map(u.see), n = vis.filter(Boolean).length;
+      root.querySelectorAll('[data-u]').forEach(b => b.classList.toggle('on', +b.dataset.u === sel));
+      rule.innerHTML = u.rule
+        ? `<span class="tag">${u.dyn ? L.rlsDyn : L.rlsStatic}</span> <code>${U.esc(u.rule)}</code>`
+        : `<span class="tag">${L.rlsStatic}</span> ${L.rlsNoFilter}`;
+      tbody.innerHTML = ROWS.map((r, i) => `<tr class="${vis[i] ? '' : 'off'}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${vis[i] ? U.fmt(r[3]) : '·'}</td></tr>`).join('');
+      root.querySelector('.tot').textContent = U.fmt(ROWS.reduce((s, r, i) => s + (vis[i] ? r[3] : 0), 0));
+      root.querySelector('.verdict').textContent = L.rlsVerdict(n, ROWS.length);
+    }
+    root.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => { sel = +b.dataset.u; render(); }));
+    render();
+  }
+
+  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing, crm, rls };
 })();

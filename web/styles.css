@@ -410,6 +410,17 @@ input[type=range] { accent-color: var(--blue); width: 190px; }
 .crm-sync tr.hot td { color: var(--ink); background: var(--yellow); }
 .crm-sync tr.hot td:first-child { padding-left: 6px; }
 .crm-sync tr.hot td + td { padding-right: 6px; }
+/* Demo de seguridad por filas. */
+.rls { margin: 0 14px; }
+.rls-rule { font-size: 12px; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 26px; }
+.rls-rule .tag { background: var(--ink); color: var(--paper); padding: 0 6px; line-height: 20px; font-size: 10.5px; text-transform: uppercase; }
+.rls-rule code { font: 12px var(--mono); background: var(--yellow); padding: 0 6px; line-height: 20px; overflow-wrap: anywhere; }
+.rls-tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rls-tbl th { font: 10.5px var(--mono); text-transform: uppercase; color: var(--muted); text-align: left; padding: 6px 8px; border-bottom: var(--b); }
+.rls-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); transition: color .2s, background .2s; }
+.rls-tbl .n { text-align: right; }
+.rls-tbl tr.off td { color: #A9A69B; background: repeating-linear-gradient(135deg, transparent 0 6px, var(--head) 6px 8px); }
+.rls-tbl tfoot td { font-weight: 700; border-top: var(--b); border-bottom: none; }
 .demo-note { font-size: 11px; color: var(--muted); margin: 6px 14px 0; line-height: 1.5; }
 .ok { color: var(--green); }
 .ko { color: var(--red); }

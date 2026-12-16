@@ -86,7 +86,12 @@
       crmBlocked: f => `✗ No avanza. Falta: ${f}. Toca un campo para rellenarlo.`,
       crmSending: '→ Oportunidad: los datos viajan al ERP…',
       crmDone: '✓ Cliente dado de alta en el ERP. Desde ahora manda el ERP: la ficha baja al CRM y aquí ya no se edita.',
-      crmSync: [['Clientes', 'ERP → CRM'], ['Prospectos', 'solo CRM'], ['Ofertas', 'ERP → CRM']]
+      crmSync: [['Clientes', 'ERP → CRM'], ['Prospectos', 'solo CRM'], ['Ofertas', 'ERP → CRM']],
+      rlsTitle: 'Seguridad por filas · mismo informe, distinta persona',
+      rlsUsers: ['Dirección', 'Resp. unidad B', 'ana@ejemplo.com', 'luis@ejemplo.com'],
+      rlsZones: ['Norte', 'Sur', 'Este'], rlsCols: ['Unidad', 'Zona', 'Comercial', 'Ventas (k)'], rlsTotal: 'Total que ve',
+      rlsStatic: 'rol fijo', rlsDyn: 'rol dinámico', rlsNoFilter: 'sin filtro: lo ve todo',
+      rlsVerdict: (n, t) => `Ve ${n} de ${t} filas. El modelo y el informe son los mismos para todos: el filtro lo aplica el modelo, no el informe.`
     },
     en: {
       hintTouch: '↓ scroll to connect them',
@@ -156,7 +161,12 @@
       crmBlocked: f => `✗ It does not move on. Missing: ${f}. Tap a field to fill it in.`,
       crmSending: '→ Opportunity: the data travels to the ERP…',
       crmDone: '✓ Customer created in the ERP. From now on the ERP owns it: the record flows down to the CRM and can no longer be edited here.',
-      crmSync: [['Customers', 'ERP → CRM'], ['Prospects', 'CRM only'], ['Quotes', 'ERP → CRM']]
+      crmSync: [['Customers', 'ERP → CRM'], ['Prospects', 'CRM only'], ['Quotes', 'ERP → CRM']],
+      rlsTitle: 'Row-level security · same report, different person',
+      rlsUsers: ['Management', 'Unit B lead', 'ana@example.com', 'luis@example.com'],
+      rlsZones: ['North', 'South', 'East'], rlsCols: ['Unit', 'Region', 'Salesperson', 'Sales (k)'], rlsTotal: 'Total they see',
+      rlsStatic: 'fixed role', rlsDyn: 'dynamic role', rlsNoFilter: 'no filter: sees everything',
+      rlsVerdict: (n, t) => `Sees ${n} of ${t} rows. The model and the report are the same for everyone: the model applies the filter, not the report.`
     }
   };
 

@@ -83,6 +83,29 @@ window.PORTFOLIO_DATA.es = {
       aprendizaje: 'Una integración se diseña decidiendo qué sistema manda en cada dato. La adopción, adaptando la herramienta a cómo trabaja la gente.'
     },
     {
+      id: 'sistema-bi',
+      titulo: 'Un sistema de BI desde cero para toda la empresa',
+      corto: 'BI desde cero',
+      tipo: 'BI',
+      destacado: true,
+      demo: 'rls',
+      etiquetas: ['Power BI', 'DAX', 'ETL', 'SQL'],
+      resumen: 'De cifras sueltas en hojas de cálculo a un sistema de BI que usan todas las áreas, con su ETL, sus modelos, su seguridad y su documentación.',
+      contexto: 'Cuando empecé como analista no había BI corporativo. Cada área sacaba sus números del ERP y de hojas de cálculo, y otras sociedades del grupo trabajaban con ERPs distintos.',
+      reto: 'Dar a cada área sus cifras sin rehacer el trabajo en cada informe, que el sistema se actualice solo y que cada persona vea solo lo que le corresponde.',
+      enfoque: [
+        'ETL desde el ERP y desde los Excel mensuales de las otras sociedades hasta una base de datos propia.',
+        'Modelos semánticos por área que alimentan varios informes y permiten el autoservicio.',
+        'Una quincena de informes hechos de principio a fin: modelo de datos, DAX y rendimiento.',
+        'Seguridad por filas: roles fijos por grupo y, donde hace falta, dinámica según el usuario que inicia sesión.',
+        'Si un KPI necesitaba datos que no existían, una pantalla en el ERP para que el usuario clave los introdujera y tablas propias para guardarlos.',
+        'Administración de Power BI de toda la organización: flujos de datos, capacidad y actualizaciones.'
+      ],
+      resultado: 'Un sistema que usan todas las áreas, de dirección a compras, con un único origen para cada cifra. El informe de seguimiento del comité de dirección, que antes se preparaba a mano, ahora sale del mismo sistema.',
+      validacion: 'Cada informe se contrasta con el ERP antes de publicarlo y cada modelo tiene su documentación.',
+      aprendizaje: 'Un buen modelo por área vale más que muchos informes: cada informe nuevo parte de algo que ya está validado.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Consolidado de grupo y puente al resultado contable',
       corto: 'Puente a contabilidad',

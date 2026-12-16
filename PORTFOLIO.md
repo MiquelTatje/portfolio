@@ -169,6 +169,14 @@ Plantilla: **Contexto → Reto → Enfoque → Resultado → Cómo lo validé �
 - **No incluir.** La integración técnica (la construyeron los partners por API), la elección de la herramienta, cifras de adopción o de completitud, y el nombre del ERP.
 - **Aprendizaje.** Una integración se diseña decidiendo qué sistema manda en cada dato.
 
+### 3.12 Un sistema de BI desde cero para toda la empresa ★
+*Etiquetas: BI · Power BI · DAX · ETL · SQL · demo: seguridad por filas*
+
+- **Contexto.** No había BI corporativo; cada área sacaba sus números del ERP y de hojas de cálculo.
+- **Qué hice.** ETL a una base de datos propia, modelos semánticos por área, una quincena de informes de principio a fin, seguridad por filas fija y dinámica, pantalla y tablas propias en el ERP para KPI sin datos, y administración de Power BI.
+- **No incluir.** Número de usuarios ni de empleados, nombres de áreas con nombre propio ni de las sociedades del grupo.
+- **Aprendizaje.** Un buen modelo por área vale más que muchos informes.
+
 ---
 
 ## 4. Notas cortas candidatas (sacadas de los proyectos)
