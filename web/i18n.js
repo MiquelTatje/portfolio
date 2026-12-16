@@ -185,7 +185,7 @@
     'pf.edu': 'Education',
     'pf.e1': '<span class="mono">2026</span>AI and Innovation Program · Founderz',
     'pf.e2': '<span class="mono">2024</span>Postgraduate degree in Business Intelligence and Big Data Analytics · UOC',
-    'pf.e3': '<span class="mono">2022</span>Bachelor\'s in Economics · UPF, with an Erasmus at the University of Edinburgh',
+    'pf.e3': '<span class="mono">2022</span>Bachelor\'s degree in Economics · UPF, with an Erasmus at the University of Edinburgh',
     'pf.cert': 'Certificates', 'pf.certV': 'Advanced Power BI · Power Apps and Power Automate · Advanced quantitative methods (UPF)',
     'pf.lang': 'Languages', 'pf.langV': 'Catalan and Spanish, native · English C1 (Cambridge CAE)',
     'pf.tools': 'Tools', 'pf.data': 'Data', 'pf.analytics': 'Analytics', 'pf.code': 'Code', 'pf.ai': 'AI',

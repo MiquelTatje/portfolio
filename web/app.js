@@ -621,15 +621,17 @@
     $('#drawer-close').focus({ preventScroll: true });
     history.replaceState(null, '', '#' + hash);
   }
-  function closeDrawer() {
-    if (!drawer.classList.contains('open')) return;
+  // keepHash: se cierra porque el enlace lleva a una sección, así que la URL ya es la buena.
+  function closeDrawer(keepHash = false) {
+    if (!drawer.classList.contains('open')) return false;
     drawer.classList.remove('open');
     drawer.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('on');
     setTimeout(() => { overlay.hidden = true; body.innerHTML = ''; }, 350);
     document.body.classList.remove('locked');
-    history.replaceState(null, '', location.pathname + location.search);
-    if (lastFocus) lastFocus.focus({ preventScroll: true });
+    if (!keepHash) history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus && !keepHash) lastFocus.focus({ preventScroll: true });
+    return true;
   }
   // Texto oscuro sobre colores claros (amarillo, gris), blanco sobre el resto.
   function isLight(hex) {
@@ -690,8 +692,8 @@
       ${p.fuente ? `<p class="foot mono" style="margin-top:24px">${U.esc(p.fuente)}</p>` : ''}`, p.id);
     if (p.demo && window.DEMOS[p.demo]) window.DEMOS[p.demo]($('#demo-root'));
   }
-  $('#drawer-close').addEventListener('click', closeDrawer);
-  overlay.addEventListener('click', closeDrawer);
+  $('#drawer-close').addEventListener('click', () => closeDrawer());
+  overlay.addEventListener('click', () => closeDrawer());
   addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
   /* =========================================================
@@ -766,6 +768,8 @@
     if (D.casos.some(c => c.id === h)) openCase(h);
     else if (D.notas.some(n => n.id === h)) openNote(h);
     else if (D.proyectos.some(p => p.id === h)) openProject(h);
+    // Un enlace a una sección con una ficha abierta: se cierra y se va a la sección.
+    else if (closeDrawer(true)) document.getElementById(h)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
   addEventListener('hashchange', route);
   route();

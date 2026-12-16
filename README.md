@@ -12,7 +12,8 @@ web/
   i18n.js        Idioma (es / en), textos de la interfaz y de las demos, y textos fijos del HTML en inglés
   data.es.js     Contenido en español: casos, proyectos personales, apps y notas
   data.en.js     El mismo contenido en inglés, con los mismos ids y en el mismo orden
-  img/           Avatar, imagen para compartir (og.png) e imágenes de los proyectos personales
+  img/           Avatar, imagen para compartir (og.png) e imágenes de los proyectos personales (*.en.jpg: versión con textos en inglés)
+  fonts/         Archivo y Martian Mono alojadas aquí (sin Google Fonts), con su licencia OFL
   demos.js       Mini demos interactivas de los casos y proyectos (SVG)
   app.js         Animaciones: cielo, portada, mapa de casos, ficha lateral
 ```
@@ -48,4 +49,4 @@ Añadir la entrada en `data.es.js` y en `data.en.js`, con el mismo id.
 
 ## Pendiente
 
-- Alojar las fuentes en el propio sitio (RGPD) en lugar de Google Fonts.
+- Enlazar los repositorios de los proyectos personales cuando sean públicos.
