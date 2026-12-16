@@ -106,6 +106,28 @@ window.PORTFOLIO_DATA.es = {
       aprendizaje: 'Un buen modelo por área vale más que muchos informes: cada informe nuevo parte de algo que ya está validado.'
     },
     {
+      id: 'segmentacion-pricing',
+      titulo: 'Segmentar clientes y artículos para afinar el pricing',
+      corto: 'Segmentación',
+      tipo: 'Analítica',
+      destacado: true,
+      demo: 'clusters',
+      etiquetas: ['Python', 'SQL', 'scikit-learn', 'Power BI'],
+      resumen: 'Mi trabajo de fin de máster: quería un modelo que recomendara el precio, vi que no había datos para hacerlo bien y lo convertí en una segmentación útil.',
+      contexto: 'La empresa estrenaba una herramienta de pricing con coeficientes que la dirección comercial definía a partir de su conocimiento del mercado. Ajustarlos llevaba mucho tiempo.',
+      reto: 'El objetivo inicial era un modelo de machine learning que recomendara el precio de cada oferta para ganar conversión y margen.',
+      enfoque: [
+        'Estudio previo: para recomendar precios hacían falta precios de la competencia y un histórico de los coeficientes. No había ninguno de los dos, porque la herramienta tenía pocos meses. Descarté el modelo.',
+        'Nuevo objetivo: segmentar clientes y artículos para ver dónde la herramienta recomendaba bien y dónde sus coeficientes estaban desajustados.',
+        'ETL desde SQL Server para limpiar y preparar los datos, y análisis exploratorio para elegir las variables: importe ofertado y entregado, tasa de éxito, margen y variedad de artículos.',
+        'Cuatro algoritmos comparados (K-Means, K-Medians, K-Medoids y Fuzzy C-Means) con tres métricas: silueta, Davies-Bouldin y Calinski-Harabasz, como media de 500 ejecuciones.',
+        'Resultados en Power BI para el equipo comercial.'
+      ],
+      resultado: 'Cuatro grupos de clientes bien separados, entre ellos los más valiosos (variedad, volumen, rentabilidad y éxito) y su contrario. Los artículos se agruparon peor, y la segmentación por provincias se descartó porque no separaba nada.',
+      validacion: 'K-Means ganó en las tres métricas, tanto en clientes como en artículos. Cada grupo se interpretó variable a variable antes de darlo por bueno.',
+      aprendizaje: 'Saber cuándo no hacer un modelo también es análisis. Sin los datos adecuados, un paso intermedio que se puede defender vale más que un modelo que no.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Consolidado de grupo y puente al resultado contable',
       corto: 'Puente a contabilidad',

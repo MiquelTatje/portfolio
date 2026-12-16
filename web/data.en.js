@@ -106,6 +106,28 @@ window.PORTFOLIO_DATA.en = {
       aprendizaje: 'One good model per department is worth more than many reports: every new report starts from something already validated.'
     },
     {
+      id: 'segmentacion-pricing',
+      titulo: 'Segmenting customers and items to fine-tune pricing',
+      corto: 'Segmentation',
+      tipo: 'Analytics',
+      destacado: true,
+      demo: 'clusters',
+      etiquetas: ['Python', 'SQL', 'scikit-learn', 'Power BI'],
+      resumen: 'My master\'s thesis: I wanted a model that recommended the price, saw there was no data to do it properly and turned it into a useful segmentation.',
+      contexto: 'The company was launching a pricing tool with coefficients that sales management set from its knowledge of the market. Tuning them took a lot of time.',
+      reto: 'The original goal was a machine learning model that recommended the price of each quote to gain conversion and margin.',
+      enfoque: [
+        'Preliminary study: recommending prices needed competitor prices and a history of the coefficients. Neither existed, because the tool was only a few months old. I dropped the model.',
+        'New goal: segment customers and items to see where the tool recommended well and where its coefficients were off.',
+        'ETL from SQL Server to clean and prepare the data, and exploratory analysis to choose the variables: quoted and delivered amounts, success rate, margin and variety of items.',
+        'Four algorithms compared (K-Means, K-Medians, K-Medoids and Fuzzy C-Means) on three metrics: silhouette, Davies-Bouldin and Calinski-Harabasz, averaged over 500 runs.',
+        'Results in Power BI for the sales team.'
+      ],
+      resultado: 'Four well-separated customer groups, among them the most valuable (variety, volume, profitability and success) and their opposite. Items grouped less cleanly, and a segmentation by province was dropped because it separated nothing.',
+      validacion: 'K-Means won on all three metrics, for both customers and items. Each group was interpreted variable by variable before accepting it.',
+      aprendizaje: 'Knowing when not to build a model is analysis too. Without the right data, an intermediate step you can defend is worth more than a model you cannot.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Group consolidation and bridge to the accounting result',
       corto: 'Bridge to accounting',

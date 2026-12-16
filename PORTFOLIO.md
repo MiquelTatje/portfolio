@@ -177,6 +177,14 @@ Plantilla: **Contexto → Reto → Enfoque → Resultado → Cómo lo validé �
 - **No incluir.** Número de usuarios ni de empleados, nombres de áreas con nombre propio ni de las sociedades del grupo.
 - **Aprendizaje.** Un buen modelo por área vale más que muchos informes.
 
+### 3.13 Segmentar clientes y artículos para afinar el pricing ★
+*Etiquetas: analítica · Python · SQL · scikit-learn · Power BI · demo: elegir k con la silueta (K-Means en el navegador)*
+
+- **Contexto.** Trabajo de fin de máster (UOC) con datos reales de la empresa, sobre la herramienta de pricing recién implantada.
+- **Qué hice.** Descartar el modelo de precio por falta de datos (competencia e histórico de coeficientes), ETL desde SQL Server, análisis exploratorio, comparar cuatro algoritmos de clustering con tres métricas y presentar los grupos en Power BI.
+- **No incluir.** Cifras de clientes, artículos, importes o tasas reales, ni capturas de la memoria (son datos de la empresa).
+- **Aprendizaje.** Saber cuándo no hacer un modelo también es análisis.
+
 ---
 
 ## 4. Notas cortas candidatas (sacadas de los proyectos)

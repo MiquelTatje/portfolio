@@ -91,7 +91,13 @@
       rlsUsers: ['Dirección', 'Resp. unidad B', 'ana@ejemplo.com', 'luis@ejemplo.com'],
       rlsZones: ['Norte', 'Sur', 'Este'], rlsCols: ['Unidad', 'Zona', 'Comercial', 'Ventas (k)'], rlsTotal: 'Total que ve',
       rlsStatic: 'rol fijo', rlsDyn: 'rol dinámico', rlsNoFilter: 'sin filtro: lo ve todo',
-      rlsVerdict: (n, t) => `Ve ${n} de ${t} filas. El modelo y el informe son los mismos para todos: el filtro lo aplica el modelo, no el informe.`
+      rlsVerdict: (n, t) => `Ve ${n} de ${t} filas. El modelo y el informe son los mismos para todos: el filtro lo aplica el modelo, no el informe.`,
+      clsTitle: 'Segmentación de clientes · ¿cuántos grupos?', clsAria: 'Clientes agrupados con K-Means y silueta según el número de grupos',
+      clsKAria: 'Número de grupos', clsSil: 'silueta (más alta, mejor)', clsBars: 'silueta según k',
+      clsX: 'volumen ofertado', clsY: 'tasa de éxito',
+      clsNames: ['fieles: poca variedad, mucho éxito', 'variados, margen estable', 'grandes, margen irregular', 'pequeños, poco éxito'],
+      clsBest: k => `✓ Con k = ${k} la silueta es la más alta: los grupos están bien separados.`,
+      clsOther: (k, b) => `Con k = ${k} la silueta es más baja: hay grupos partidos o mezclados. Prueba k = ${b}.`
     },
     en: {
       hintTouch: '↓ scroll to connect them',
@@ -166,7 +172,13 @@
       rlsUsers: ['Management', 'Unit B lead', 'ana@example.com', 'luis@example.com'],
       rlsZones: ['North', 'South', 'East'], rlsCols: ['Unit', 'Region', 'Salesperson', 'Sales (k)'], rlsTotal: 'Total they see',
       rlsStatic: 'fixed role', rlsDyn: 'dynamic role', rlsNoFilter: 'no filter: sees everything',
-      rlsVerdict: (n, t) => `Sees ${n} of ${t} rows. The model and the report are the same for everyone: the model applies the filter, not the report.`
+      rlsVerdict: (n, t) => `Sees ${n} of ${t} rows. The model and the report are the same for everyone: the model applies the filter, not the report.`,
+      clsTitle: 'Customer segmentation · how many groups?', clsAria: 'Customers grouped with K-Means and silhouette by number of groups',
+      clsKAria: 'Number of groups', clsSil: 'silhouette (higher is better)', clsBars: 'silhouette by k',
+      clsX: 'quoted volume', clsY: 'success rate',
+      clsNames: ['loyal: little variety, high success', 'varied, stable margin', 'large, irregular margin', 'small, low success'],
+      clsBest: k => `✓ With k = ${k} the silhouette is highest: the groups are well separated.`,
+      clsOther: (k, b) => `With k = ${k} the silhouette is lower: groups are split or mixed. Try k = ${b}.`
     }
   };
 

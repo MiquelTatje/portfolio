@@ -604,5 +604,98 @@
     render();
   }
 
-  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing, crm, rls };
+  /* ---------- Segmentación: elegir k con la silueta (K-Means en el navegador, datos sintéticos) ---------- */
+  function clusters(root) {
+    const R = U.rng(11), gauss = () => { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()); };
+    // Cuatro tipos de cliente: x = volumen ofertado (relativo), y = tasa de éxito.
+    const P = [];
+    [[0.25, 0.72, 0.06, 0.07, 55], [0.55, 0.45, 0.08, 0.07, 60], [0.82, 0.32, 0.07, 0.08, 45], [0.28, 0.22, 0.08, 0.07, 70]].forEach(([x, y, sx, sy, n]) => {
+      for (let i = 0; i < n; i++) P.push([U.clamp(x + sx * gauss(), 0.02, 0.98), U.clamp(y + sy * gauss(), 0.02, 0.98)]);
+    });
+    const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+    function kmeans(k) {
+      const r = U.rng(5), c = [P[(r() * P.length) | 0]];
+      while (c.length < k) { // k-means++: cada centro nuevo, lejos de los anteriores.
+        const w = P.map(p => Math.min(...c.map(q => d2(p, q))));
+        let t = r() * w.reduce((a, b) => a + b), i = 0;
+        while ((t -= w[i]) > 0) i++;
+        c.push(P[i]);
+      }
+      let lab = [];
+      for (let it = 0; it < 50; it++) {
+        lab = P.map(p => c.reduce((b, q, j) => (d2(p, q) < d2(p, c[b]) ? j : b), 0));
+        c.forEach((q, j) => {
+          const m = P.filter((_, i) => lab[i] === j);
+          if (m.length) c[j] = [mean(m.map(p => p[0])), mean(m.map(p => p[1]))];
+        });
+      }
+      return { c, lab };
+    }
+    function silhouette(lab, k) {
+      let s = 0;
+      P.forEach((p, i) => {
+        const sum = Array(k).fill(0), n = Array(k).fill(0);
+        P.forEach((q, j) => { if (i !== j) { sum[lab[j]] += Math.sqrt(d2(p, q)); n[lab[j]]++; } });
+        const a = n[lab[i]] ? sum[lab[i]] / n[lab[i]] : 0;
+        let b = Infinity;
+        for (let j = 0; j < k; j++) if (j !== lab[i] && n[j]) b = Math.min(b, sum[j] / n[j]);
+        s += (b - a) / Math.max(a, b);
+      });
+      return s / P.length;
+    }
+    const RES = {};
+    for (let k = 2; k <= 6; k++) { const r = kmeans(k); RES[k] = { ...r, s: silhouette(r.lab, k) }; }
+    const best = +Object.keys(RES).reduce((a, b) => (RES[b].s > RES[a].s ? b : a));
+    const COLS = [C.signal, C.noise, '#12A150', C.amber, C.text, C.violet];
+
+    root.innerHTML = head(L.clsTitle, L.liveSynth) + `
+      <svg role="img" aria-label="${L.clsAria}"></svg>
+      <div class="demo-ctrl">
+        <label class="mono">k = <b class="k"></b>
+          <input type="range" min="2" max="6" value="3" aria-label="${L.clsKAria}"></label>
+        <div class="score"><div><b class="sil"></b><span>${L.clsSil}</span></div></div>
+      </div>
+      <p class="verdict"></p>`;
+    const svg = root.querySelector('svg'), inp = root.querySelector('input');
+    function render() {
+      const k = +inp.value, { c, lab, s } = RES[k];
+      const narrow = root.clientWidth < 520, W = narrow ? 360 : 600, H = narrow ? 380 : 300;
+      // Gráfico de dispersión a la izquierda (arriba en móvil) y silueta por k al lado (debajo en móvil).
+      const S = narrow ? { x0: 34, x1: W - 8, y0: 10, y1: 236 } : { x0: 40, x1: 400, y0: 10, y1: 262 };
+      const B = narrow ? { x0: 34, x1: W - 8, y0: 292, y1: 352 } : { x0: 440, x1: W - 8, y0: 40, y1: 262 };
+      const sx = v => S.x0 + (S.x1 - S.x0) * v, sy = v => S.y1 - (S.y1 - S.y0) * v;
+      let g = `<rect x="${S.x0}" y="${S.y0}" width="${S.x1 - S.x0}" height="${S.y1 - S.y0}" fill="none" stroke="${C.line}"/>`;
+      g += `<text x="${S.x1}" y="${S.y1 + 16}" font-size="10" fill="${C.muted}" text-anchor="end" ${MONO}>${L.clsX} →</text>`;
+      g += `<text x="${S.x0 - 8}" y="${S.y0 + 4}" font-size="10" fill="${C.muted}" text-anchor="end" transform="rotate(-90 ${S.x0 - 8} ${S.y0 + 4})" ${MONO}>← ${L.clsY}</text>`;
+      P.forEach((p, i) => { g += `<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="3.2" fill="${U.rgba(COLS[lab[i]], 0.75)}"/>`; });
+      c.forEach((q, j) => { g += `<g transform="translate(${sx(q[0]).toFixed(1)} ${sy(q[1]).toFixed(1)})"><circle r="8" fill="${C.yellow}" stroke="${C.text}" stroke-width="1.5"/><text y="4" font-size="10" text-anchor="middle" fill="${C.text}" ${MONO}>${j + 1}</text></g>`; });
+      // Barras de silueta por k.
+      const bw = (B.x1 - B.x0) / 5, top = 0.7, by = v => B.y1 - (B.y1 - B.y0) * v / top;
+      g += `<text x="${B.x0}" y="${B.y0 - 12}" font-size="10" fill="${C.muted}" ${MONO}>${L.clsBars}</text>`;
+      for (let kk = 2; kk <= 6; kk++) {
+        const x = B.x0 + bw * (kk - 2) + bw * 0.18, on = kk === k, v = RES[kk].s;
+        g += `<rect x="${x}" y="${by(v)}" width="${bw * 0.64}" height="${B.y1 - by(v)}" fill="${on ? C.signal : C.panel2}" stroke="${C.text}" stroke-width="1"/>`;
+        g += `<text x="${x + bw * 0.32}" y="${by(v) - 5}" font-size="10" text-anchor="middle" fill="${on ? C.signal : C.muted}" ${MONO}>${U.fmt(v, 2)}</text>`;
+        g += `<text x="${x + bw * 0.32}" y="${B.y1 + 14}" font-size="10" text-anchor="middle" fill="${C.muted}" ${MONO}>k=${kk}</text>`;
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = g;
+      root.querySelector('.k').textContent = k;
+      root.querySelector('.sil').textContent = U.fmt(s, 2);
+      const v = root.querySelector('.verdict');
+      if (k === best) {
+        // Nombre de cada grupo según dónde cae su centro.
+        const idx = c.map((q, j) => j), hiY = idx.reduce((a, b) => (c[b][1] > c[a][1] ? b : a));
+        const hiX = idx.reduce((a, b) => (c[b][0] > c[a][0] ? b : a)), lo = idx.reduce((a, b) => (c[b][0] + c[b][1] < c[a][0] + c[a][1] ? b : a));
+        const name = j => (j === hiY ? L.clsNames[0] : j === hiX ? L.clsNames[2] : j === lo ? L.clsNames[3] : L.clsNames[1]);
+        v.className = 'verdict ok';
+        v.innerHTML = `${L.clsBest(k)}<br>${idx.map(j => `${j + 1} · ${name(j)}`).join('<br>')}`;
+      } else { v.className = 'verdict'; v.textContent = L.clsOther(k, best); }
+    }
+    inp.addEventListener('input', render);
+    render();
+    onNarrowChange(root, render);
+  }
+
+  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing, crm, rls, clusters };
 })();
