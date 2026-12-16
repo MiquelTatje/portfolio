@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miquel · Datos → decisiones</title>
+<meta name="description" content="Casos de uso reales de BI, analítica y previsión. Todo anonimizado, con datos ficticios.">
+<link rel="canonical" href="https://miqueltatje.github.io/portfolio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F7F6F1">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Miquel Tatjé · Data Analyst">
+<meta property="og:description" content="Casos reales de BI, analítica y previsión, y proyectos personales con datos públicos y sintéticos.">
+<meta property="og:url" content="https://miqueltatje.github.io/portfolio/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Cielo de fondo: puntos sueltos que se conectan bajo el cursor -->
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="lens" id="lens" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a href="#top" class="brand" aria-label="Inicio">M/</a>
+  <span class="who mono">Miquel · Data Analyst</span>
+  <nav class="nav mono" aria-label="Secciones">
+    <a href="#casos" data-nav="casos">Casos</a>
+    <a href="#metodo" data-nav="metodo">Método</a>
+    <a href="#proyectos" data-nav="proyectos">Proyectos</a>
+    <a href="#sobre-mi" data-nav="sobre-mi">Sobre mí</a>
+    <a href="#contacto" data-nav="contacto">Contacto</a>
+  </nav>
+  <span class="found mono" title="Conexiones que has encontrado moviendo el cursor"><b id="found">0</b> conexiones encontradas</span>
+</header>
+
+<main id="top">
+  <!-- 01 · Del universo inconexo a la decisión -->
+  <section id="hero" class="hero">
+    <div class="hero-sticky">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <h1 class="sr-only">Datos sueltos, sin conexión. Miquel, Data Analyst: encuentro las conexiones que convierten datos en decisiones.</h1>
+
+      <div class="hero-intro" id="hero-intro">
+        <p class="tag mono">Miquel · Data Analyst</p>
+        <p class="hero-lead">Datos sueltos.<br>Sin conexión.</p>
+        <p class="scroll-hint mono">◎ pasa el cursor para ver conexiones &nbsp;·&nbsp; ↓ baja para ordenarlas</p>
+      </div>
+
+      <div class="caption" data-a="0.05" data-b="0.33">
+        <span class="mono">Observación 01</span>
+        <p>Ventas, llamadas, ofertas, costes. <mark>Cada dato en su sitio</mark> y <mark class="noise">mucho ruido</mark>.</p>
+      </div>
+      <div class="caption" data-a="0.33" data-b="0.62">
+        <span class="mono">Observación 02</span>
+        <p>Las conexiones ya estaban.<br>Hay que saber verlas.</p>
+      </div>
+      <div class="caption" data-a="0.62" data-b="0.88">
+        <span class="mono">Observación 03</span>
+        <p>Ordenadas, dicen<br>dónde mirar primero.</p>
+      </div>
+
+      <div class="hero-outro" id="hero-outro">
+        <p class="punch">Encuentro las <mark>conexiones</mark> que convierten datos en decisiones.</p>
+        <a class="btn" href="#casos">Ver los casos →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cifras -->
+  <section class="block stats-block" id="cifras" aria-label="Cifras">
+    <div class="stats">
+      <div class="stat"><b data-count="-38" data-suffix=" %">0</b><span class="lbl mono">Memoria del modelo</span><span class="how mono">después ÷ antes − 1</span></div>
+      <div class="stat"><b data-count="0" data-from="100">100</b><span class="lbl mono">Residual del puente</span><span class="how mono">gestión + ajustes − contable</span></div>
+      <div class="stat"><b data-count="10">0</b><span class="lbl mono">Errores encontrados</span><span class="how mono">en una sola revisión de QA</span></div>
+      <div class="stat"><b data-count="9" id="stat-casos">0</b><span class="lbl mono">Casos publicados</span><span class="how mono">y subiendo</span></div>
+    </div>
+  </section>
+
+  <!-- 02 · Constelación -->
+  <section id="casos" class="block casos" data-nav="casos">
+    <div class="section-head">
+      <p class="tag mono">02 · Casos</p>
+      <h2>Cada estrella es<br>un trabajo real.</h2>
+      <p class="muted">Las líneas son las herramientas que los unen. Pasa por una para ver dónde la he usado, arrastra los puntos y haz clic en un caso para abrirlo.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="constellation-wrap" id="graph-wrap">
+      <canvas id="graph" aria-label="Mapa de casos y herramientas"></canvas>
+      <div class="tooltip" id="tooltip"></div>
+      <p class="legend mono"><i class="dot"></i> caso &nbsp; <i class="dot out"></i> herramienta &nbsp; <span class="red">✱</span> nota</p>
+    </div>
+    <div class="case-table" id="case-list" hidden></div>
+  </section>
+
+  <!-- Notas -->
+  <section class="notas" aria-label="Notas cortas">
+    <p class="tag mono">Notas cortas · lo que aprendo por el camino</p>
+    <div class="marquee"><div class="track" id="notes-track"></div></div>
+  </section>
+
+  <!-- 03 · Método -->
+  <section id="metodo" class="block metodo" data-nav="metodo">
+    <div class="section-head">
+      <p class="tag mono">03 · Cómo trabajo</p>
+      <h2>La IA acelera.<br>La validación decide.</h2>
+      <p class="muted">Un modelo de IA planifica y revisa, otro implementa, y yo valido en los puntos de control. Ninguna cifra sale sin cuadrar.</p>
+    </div>
+    <ol class="route" id="pipeline">
+      <li><span class="star"></span><span class="n mono">01</span><h3>Pregunta</h3><p>Qué se decide, quién lo decide y con qué. Las dudas de negocio, por escrito.</p></li>
+      <li><span class="star"></span><span class="n mono">02</span><h3>Plan</h3><p>Un modelo audita y escribe un plan cerrado con criterios de aceptación.</p></li>
+      <li><span class="star"></span><span class="n mono">03</span><h3>Implementación</h3><p>Otro modelo lo ejecuta en una sesión limpia, con scripts reproducibles.</p></li>
+      <li><span class="star"></span><span class="n mono">04</span><h3>Validación</h3><p>Conciliaciones a 0, backtests, inventarios antes y después.</p></li>
+      <li><span class="star"></span><span class="n mono">05</span><h3>Control</h3><p>Lo reviso yo en la herramienta real antes de seguir.</p></li>
+      <li><span class="star"></span><span class="n mono">06</span><h3>Entrega</h3><p>Algo que alguien usa, con sus límites explicados.</p></li>
+    </ol>
+  </section>
+
+  <!-- 04 · Proyectos personales -->
+  <section id="proyectos" class="block proyectos" data-nav="proyectos">
+    <div class="section-head">
+      <p class="tag mono">04 · Proyectos personales</p>
+      <h2>Fuera del trabajo,<br>las mismas preguntas.</h2>
+      <p class="muted">Proyectos con código propio y datos públicos, sintéticos o míos. Aquí sí puedo enseñar todas las cifras.</p>
+    </div>
+    <div class="proj-grid" id="proj-grid"></div>
+    <div class="apps">
+      <p class="tag mono">También construyo herramientas para mí</p>
+      <ul id="apps-list"></ul>
+    </div>
+  </section>
+
+  <!-- 05 · Sobre mí -->
+  <section id="sobre-mi" class="block about" data-nav="sobre-mi">
+    <div class="about-text">
+      <p class="tag mono">05 · Sobre mí</p>
+      <h2>Soy Miquel.<br>Data Analyst.</h2>
+      <p class="about-lead">Trabajo con datos en una empresa industrial. Mi día a día está entre el ERP, los modelos de BI y las preguntas de quien tiene que decidir: comercial, finanzas, operaciones y dirección.</p>
+      <p>Soy economista de formación y entré en la empresa por administración, conciliando cuentas bancarias. De ahí pasé a datos: construí desde cero el sistema de informes de Power BI que hoy usan todas las áreas, con sus ETL, sus modelos y su documentación. Ahora hago de puente entre negocio y tecnología.</p>
+      <p>Lo que mejor se me da es <mark>encontrar el hilo</mark>: por qué dos cifras no cuadran, qué patrón hay detrás de una caída, qué dato falta para poder decidir. Y después contarlo de forma que se entienda sin mí delante.</p>
+      <p>Uso la IA como método, no como atajo: un modelo planifica, otro implementa y yo valido cada cifra antes de que salga.</p>
+
+      <ol class="principles">
+        <li><span class="mono">01</span><b>Negocio primero.</b> Cada trabajo empieza con una pregunta de alguien que tiene que decidir.</li>
+        <li><span class="mono">02</span><b>Cifras que cuadran.</b> Conciliaciones a cero, backtests contra una referencia ingenua, comprobaciones antes y después.</li>
+        <li><span class="mono">03</span><b>Explicar sin jerga.</b> Si la persona que decide no lo entiende, el análisis no ha terminado.</li>
+      </ol>
+    </div>
+
+    <aside class="profile" aria-label="Ficha de perfil">
+      <div class="profile-head mono"><span>Ficha del observador</span><span>α 00h 00m · δ +0°</span></div>
+      <dl>
+        <div><dt>Rol</dt><dd>Data Analyst</dd></div>
+        <div><dt>Base</dt><dd>Barcelona</dd></div>
+        <div><dt>Sector</dt><dd>Industria · B2B</dd></div>
+        <div><dt>Trabajo en</dt><dd>BI, analítica y previsión, finanzas y controlling, calidad de datos del ERP, documentación</dd></div>
+        <div><dt>Trayectoria</dt><dd>
+          <ol class="timeline">
+            <li><span class="mono">2026 – hoy</span>Data Analyst</li>
+            <li><span class="mono">2023 – 2026</span>Junior Data Analyst</li>
+            <li><span class="mono">2022 – 2023</span>Administración y tesorería</li>
+          </ol>
+          <small>Los tres en la misma empresa industrial.</small>
+        </dd></div>
+        <div><dt>Formación</dt><dd>
+          <ol class="timeline years">
+            <li><span class="mono">2026</span>Programa de IA e Innovación · Founderz</li>
+            <li><span class="mono">2024</span>Postgrado en Business Intelligence y Big Data Analytics · UOC</li>
+            <li><span class="mono">2022</span>Grado en Economía · UPF, con Erasmus en la University of Edinburgh</li>
+          </ol>
+        </dd></div>
+        <div><dt>Certificados</dt><dd>Power BI avanzado · Power Apps y Power Automate · Métodos cuantitativos avanzados (UPF)</dd></div>
+        <div><dt>Idiomas</dt><dd>Catalán y castellano nativos · Inglés C1 (Cambridge CAE)</dd></div>
+      </dl>
+      <div class="stack">
+        <p class="mono">Herramientas</p>
+        <div><span class="mono">Datos</span><i>SQL Server</i><i>PostgreSQL</i><i>ETL · Pentaho</i><i>ETL · Talend</i><i>Dataflows</i></div>
+        <div><span class="mono">BI</span><i>Power BI</i><i>DAX</i><i>Power Query</i><i>Report Builder</i><i>PBIP</i></div>
+        <div><span class="mono">Analítica</span><i>Python</i><i>pandas</i><i>statsmodels</i><i>Excel</i><i>Series temporales</i><i>Backtesting</i></div>
+        <div><span class="mono">Código</span><i>TypeScript</i><i>Node.js</i><i>PowerShell</i><i>Power Automate</i></div>
+        <div><span class="mono">IA</span><i>Claude Code</i><i>Planificador e implementador</i></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="block contacto" data-nav="contacto">
+    <p class="tag mono">06 · Contacto</p>
+    <h2>¿Conectamos<br>tus datos?</h2>
+    <div class="contact-links">
+      <a class="btn" href="https://www.linkedin.com/in/miqueltatjefernandez/" target="_blank" rel="noopener">LinkedIn →</a>
+      <a class="btn ghost" href="mailto:miquel.tatje.fernandez@gmail.com">miquel.tatje.fernandez@gmail.com</a>
+    </div>
+    <p class="foot mono">Todos los casos están anonimizados. Los gráficos usan datos ficticios.</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+  <div class="drawer-tab mono" id="drawer-tab">Ficha</div>
+  <button class="close" id="drawer-close" aria-label="Cerrar">✕</button>
+  <div id="drawer-body"></div>
+</aside>
+
+<script src="data.js"></script>
+<script src="demos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
