@@ -25,6 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # index.html loads its CSS and JS with "?v=dev". Stamping the commit there makes browsers fetch
+      # the new files after each deploy instead of mixing cached old ones with new ones.
+      - name: Stamp asset versions
+        run: |
+          n=$(grep -o '?v=dev' web/index.html | wc -l)
+          if [ "$n" -ne 7 ]; then echo "Expected 7 '?v=dev' references in web/index.html, found $n"; exit 1; fi
+          sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" web/index.html
+          grep -o '?v=[0-9a-f]\{7\}' web/index.html | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

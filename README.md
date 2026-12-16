@@ -32,7 +32,9 @@ Y abrir <http://localhost:8765>. (Abrir `index.html` con doble clic también fun
 
 ## Publicación
 
-La web se publica en GitHub Pages con el workflow `.github/workflows/pages.yml`: cada push a `main` sube la carpeta `web/` tal cual.
+La web se publica en GitHub Pages con el workflow `.github/workflows/pages.yml`: cada push a `main` sube la carpeta `web/`.
+Antes, el workflow cambia `?v=dev` por el commit en los CSS y JS de `index.html`, para que los navegadores no mezclen archivos viejos y nuevos.
+Un CSS o JS nuevo en `index.html` debe llevar `?v=dev` y el recuento esperado del workflow se actualiza.
 Dirección: <https://miqueltatje.github.io/portfolio/>.
 
 ## Idiomas
