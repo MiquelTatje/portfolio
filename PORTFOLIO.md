@@ -161,6 +161,14 @@ Plantilla: **Contexto → Reto → Enfoque → Resultado → Cómo lo validé �
 - **No incluir.** Cifras de conversión, margen o ingresos (son del negocio), nombres de tablas o campos del ERP, y que lo programé en el ERP (no lo hice yo).
 - **Aprendizaje.** Una recomendación que aprende de sus propios resultados puede ir a la deriva.
 
+### 3.11 Implantar un CRM conectado al ERP ★
+*Etiquetas: operaciones · HubSpot · ERP · calidad de datos · demo: ficha que no avanza sin sus datos*
+
+- **Contexto.** Proyecto parado que retomé, con la herramienta ya elegida y la integración mal encaminada.
+- **Qué hice.** Rediseño de la integración (un sistema dueño por dato), pipelines y flujos, controles de calidad, carga inicial, coordinación de los dos partners, pruebas y formación semanal.
+- **No incluir.** La integración técnica (la construyeron los partners por API), la elección de la herramienta, cifras de adopción o de completitud, y el nombre del ERP.
+- **Aprendizaje.** Una integración se diseña decidiendo qué sistema manda en cada dato.
+
 ---
 
 ## 4. Notas cortas candidatas (sacadas de los proyectos)

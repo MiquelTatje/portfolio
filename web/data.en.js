@@ -60,6 +60,29 @@ window.PORTFOLIO_DATA.en = {
       aprendizaje: 'A recommendation that learns from its own results can drift: if quotes go out below it, the reference drops with them. Discounts have to be measured, not absorbed.'
     },
     {
+      id: 'implantacion-crm',
+      titulo: 'Rolling out a CRM connected to the ERP',
+      corto: 'CRM + ERP',
+      tipo: 'Operations',
+      destacado: true,
+      demo: 'crm',
+      etiquetas: ['HubSpot', 'ERP', 'Data quality'],
+      resumen: 'A stalled project I picked up: redesign the integration, decide which system owns each piece of data and get the sales team to use it.',
+      contexto: 'The CRM had been stalled for a while after several people left. The tool was already chosen and the ERP integration was half-defined and did not fit how the company works. I picked it up at the start of the year.',
+      reto: 'Connect CRM and ERP without duplicating data or creating conflicts, and get salespeople to adopt it in their daily work.',
+      enfoque: [
+        'Discovery with sales, marketing and both partners, the CRM one and the ERP one, to understand capabilities and needs.',
+        'Integration redesigned with one owner per piece of data: customers are born in the ERP and flow down to the CRM, prospects are born only in the CRM, and quotes are made in the ERP and flow up to the CRM.',
+        'Pipelines and workflows adapted to how the team works. The opportunity stage is the one that sends the data to the ERP.',
+        'Quality at the point of entry: required fields, dropdowns and records that cannot move to the next stage until the data is complete. I proposed creating the master data in the CRM itself and management signed it off.',
+        'Initial data load and coordination of both partners, who did not know the company\'s own fields.',
+        'Weekly training that I design from what the team asks for in each session, with user manuals.'
+      ],
+      resultado: 'The CRM is in production and integrated with the ERP, with more complete customer records. I measure adoption through the activities salespeople log: the goal is for them to log their visits.',
+      validacion: 'A week of data tests in both directions with both partners and then tests with five key users before training everyone else.',
+      aprendizaje: 'An integration is designed by deciding which system owns each piece of data. Adoption, by adapting the tool to how people work.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Group consolidation and bridge to the accounting result',
       corto: 'Bridge to accounting',

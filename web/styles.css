@@ -389,6 +389,27 @@ input[type=range] { accent-color: var(--blue); width: 190px; }
 .score b { font-family: var(--display); font-weight: 900; font-stretch: 62%; font-size: 34px; display: block; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .score span { font: 10px var(--mono); color: var(--muted); }
 .verdict { font: 12px var(--mono); margin: 12px 14px 0; color: var(--muted); min-height: 1.4em; line-height: 1.5; }
+/* Demo del CRM: etapas, campos obligatorios y dueño de cada dato. */
+.crm { margin: 0 14px; }
+.crm-stages { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); border: var(--b); font-size: 11px; text-transform: uppercase; margin: 0 0 12px; padding: 0; }
+.crm-stages li { padding: 8px 10px; color: var(--muted); }
+.crm-stages li + li { border-left: var(--b); }
+.crm-stages li.done { color: var(--ink); }
+.crm-stages li.done::before { content: '✓ '; }
+.crm-stages li.now { background: var(--yellow); color: var(--ink); font-weight: 700; }
+.crm-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px; }
+.crm-f { display: flex; gap: 10px; align-items: center; text-align: left; font: 14px var(--text); padding: 8px 10px; border: 1px dashed var(--muted); background: var(--white); cursor: pointer; color: var(--muted); }
+.crm-f:hover:not(:disabled) { background: var(--yellow); color: var(--ink); }
+.crm-f.on { border: 1px solid var(--ink); color: var(--ink); }
+.crm-f.on span { color: var(--green); }
+.crm-f:disabled { cursor: default; background: var(--head); }
+.chip:disabled { opacity: .5; cursor: default; }
+.crm-sync { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 12px; }
+.crm-sync td { border-top: 1px solid var(--line); padding: 5px 0; color: var(--muted); }
+.crm-sync td + td { text-align: right; }
+.crm-sync tr.hot td { color: var(--ink); background: var(--yellow); }
+.crm-sync tr.hot td:first-child { padding-left: 6px; }
+.crm-sync tr.hot td + td { padding-right: 6px; }
 .demo-note { font-size: 11px; color: var(--muted); margin: 6px 14px 0; line-height: 1.5; }
 .ok { color: var(--green); }
 .ko { color: var(--red); }

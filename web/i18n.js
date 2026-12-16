@@ -78,7 +78,15 @@
       prStable: '✓ Los ajustes compensan el descuento: la referencia se mantiene.',
       prRise: d => `↑ Sin descuento, la referencia sube sola: ${d} puntos más en tres años. El bucle funciona en los dos sentidos.`,
       prAnchored: d => `✓ Anclada, la referencia no se mueve y el descuento queda a la vista: ${d} puntos por oferta.`,
-      prNote: 'Base = margen real medio de los 12 meses anteriores. Los ajustes suman 1 punto. Datos ficticios.'
+      prNote: 'Base = margen real medio de los 12 meses anteriores. Los ajustes suman 1 punto. Datos ficticios.',
+      crmTitle: 'Ficha de prospecto · no avanza sin sus datos',
+      crmStages: ['Prospecto', 'Oportunidad', 'Cliente'],
+      crmFields: ['NIF', 'Dirección fiscal', 'País', 'Canal', 'Contacto principal', 'Comercial asignado'],
+      crmReq: 'campos obligatorios', crmGo: 'Pasar a oportunidad →', crmReset: 'Empezar de nuevo',
+      crmBlocked: f => `✗ No avanza. Falta: ${f}. Toca un campo para rellenarlo.`,
+      crmSending: '→ Oportunidad: los datos viajan al ERP…',
+      crmDone: '✓ Cliente dado de alta en el ERP. Desde ahora manda el ERP: la ficha baja al CRM y aquí ya no se edita.',
+      crmSync: [['Clientes', 'ERP → CRM'], ['Prospectos', 'solo CRM'], ['Ofertas', 'ERP → CRM']]
     },
     en: {
       hintTouch: '↓ scroll to connect them',
@@ -140,7 +148,15 @@
       prStable: '✓ The adjustments offset the discount: the reference holds.',
       prRise: d => `↑ With no discount, the reference climbs on its own: ${d} points higher in three years. The loop works both ways.`,
       prAnchored: d => `✓ Anchored, the reference stays put and the discount is out in the open: ${d} points per quote.`,
-      prNote: 'Base = average actual margin of the previous 12 months. Adjustments add 1 point. Fictitious data.'
+      prNote: 'Base = average actual margin of the previous 12 months. Adjustments add 1 point. Fictitious data.',
+      crmTitle: 'Prospect record · it does not move on without its data',
+      crmStages: ['Prospect', 'Opportunity', 'Customer'],
+      crmFields: ['Tax ID', 'Billing address', 'Country', 'Channel', 'Main contact', 'Assigned salesperson'],
+      crmReq: 'required fields', crmGo: 'Move to opportunity →', crmReset: 'Start over',
+      crmBlocked: f => `✗ It does not move on. Missing: ${f}. Tap a field to fill it in.`,
+      crmSending: '→ Opportunity: the data travels to the ERP…',
+      crmDone: '✓ Customer created in the ERP. From now on the ERP owns it: the record flows down to the CRM and can no longer be edited here.',
+      crmSync: [['Customers', 'ERP → CRM'], ['Prospects', 'CRM only'], ['Quotes', 'ERP → CRM']]
     }
   };
 

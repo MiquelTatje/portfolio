@@ -519,5 +519,52 @@
     onNarrowChange(root, render);
   }
 
-  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing };
+  /* ---------- CRM: un registro no avanza de etapa sin sus datos, y cada dato tiene un sistema dueño ---------- */
+  function crm(root) {
+    const START = [false, false, true, false, true, false];
+    let filled = START.slice(), stage = 0, timer = null;
+    root.innerHTML = head(L.crmTitle) + `
+      <div class="crm">
+        <ol class="crm-stages mono"></ol>
+        <div class="crm-fields"></div>
+        <div class="demo-ctrl" style="margin-left:0;margin-right:0">
+          <button class="chip go" type="button"></button>
+          <div class="score"><div><b class="cnt"></b><span>${L.crmReq}</span></div></div>
+        </div>
+        <p class="verdict" aria-live="polite" style="margin-left:0;margin-right:0"></p>
+        <table class="crm-sync mono"><tbody>${L.crmSync.map(([what, flow]) => `<tr><td>${what}</td><td>${flow}</td></tr>`).join('')}</tbody></table>
+      </div>`;
+    const stages = root.querySelector('.crm-stages'), fields = root.querySelector('.crm-fields');
+    const go = root.querySelector('.go'), verdict = root.querySelector('.verdict'), rows = root.querySelectorAll('.crm-sync tr');
+    function render() {
+      stages.innerHTML = L.crmStages.map((s, i) => `<li class="${i === stage ? 'now' : i < stage ? 'done' : ''}">${s}</li>`).join('');
+      fields.innerHTML = L.crmFields.map((f, i) => `<button type="button" class="crm-f${filled[i] ? ' on' : ''}" data-i="${i}" aria-pressed="${filled[i]}"${stage ? ' disabled' : ''}>
+        <span class="mono">${filled[i] ? '✓' : '·'}</span>${f}</button>`).join('');
+      fields.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
+        filled[+b.dataset.i] = !filled[+b.dataset.i];
+        verdict.className = 'verdict'; verdict.textContent = '';
+        render();
+      }));
+      root.querySelector('.cnt').textContent = `${filled.filter(Boolean).length}/${filled.length}`;
+      go.textContent = stage === 2 ? L.crmReset : L.crmGo;
+      go.disabled = stage === 1;
+      // Fila de sincronización que aplica en cada etapa: prospecto (solo CRM) y cliente (manda el ERP).
+      rows.forEach((r, i) => r.classList.toggle('hot', (stage === 0 && i === 1) || (stage === 2 && i === 0)));
+    }
+    go.addEventListener('click', () => {
+      if (stage === 2) {
+        filled = START.slice(); stage = 0;
+        verdict.className = 'verdict'; verdict.textContent = '';
+        render(); return;
+      }
+      const missing = L.crmFields.filter((f, i) => !filled[i]);
+      if (missing.length) { verdict.className = 'verdict ko'; verdict.textContent = L.crmBlocked(missing.join(', ')); return; }
+      stage = 1; verdict.className = 'verdict'; verdict.textContent = L.crmSending; render();
+      clearTimeout(timer);
+      timer = setTimeout(() => { stage = 2; verdict.className = 'verdict ok'; verdict.textContent = L.crmDone; render(); }, U.reduce ? 0 : 1100);
+    });
+    render();
+  }
+
+  window.DEMOS = { backtest, puente, heatmap, telarana, rediseno, reglas, calibracion, pricing, crm };
 })();

@@ -60,6 +60,29 @@ window.PORTFOLIO_DATA.es = {
       aprendizaje: 'Una recomendación que aprende de sus propios resultados puede ir a la deriva: si se oferta por debajo, la referencia baja con ella. El descuento hay que medirlo, no absorberlo.'
     },
     {
+      id: 'implantacion-crm',
+      titulo: 'Implantar un CRM conectado al ERP',
+      corto: 'CRM + ERP',
+      tipo: 'Operaciones',
+      destacado: true,
+      demo: 'crm',
+      etiquetas: ['HubSpot', 'ERP', 'Calidad de datos'],
+      resumen: 'Un proyecto parado que retomé: rediseñar la integración, decidir qué sistema manda en cada dato y conseguir que el equipo comercial lo use.',
+      contexto: 'El CRM llevaba tiempo parado tras varias salidas de personal. La herramienta ya estaba elegida y la integración con el ERP, a medio definir y sin encajar con cómo trabaja la empresa. Lo retomé a principios de año.',
+      reto: 'Conectar CRM y ERP sin duplicar datos ni crear conflictos, y que los comerciales lo adopten en su día a día.',
+      enfoque: [
+        'Descubrimiento con ventas, marketing y los dos partners, el del CRM y el del ERP, para entender capacidades y necesidades.',
+        'Rediseño de la integración con un dueño por dato: los clientes nacen en el ERP y bajan al CRM, los prospectos nacen solo en el CRM y las ofertas se hacen en el ERP y suben al CRM.',
+        'Pipelines y flujos de trabajo adaptados a cómo trabaja el equipo. La etapa de oportunidad es la que envía los datos al ERP.',
+        'Calidad desde la entrada: campos obligatorios, desplegables y registros que no avanzan de etapa sin los datos completos. Propuse crear los datos maestros en el propio CRM y dirección lo validó.',
+        'Carga inicial de datos y coordinación de los dos partners, que no conocían los campos propios de la empresa.',
+        'Formación semanal que diseño a partir de lo que pide el equipo en cada sesión, con manuales de usuario.'
+      ],
+      resultado: 'El CRM está en producción e integrado con el ERP, con fichas de cliente más completas. Mido la adopción con las actividades que registran los comerciales: el objetivo es que registren sus visitas.',
+      validacion: 'Una semana de pruebas de datos en los dos sentidos con los dos partners y, después, pruebas con cinco usuarios clave antes de formar al resto.',
+      aprendizaje: 'Una integración se diseña decidiendo qué sistema manda en cada dato. La adopción, adaptando la herramienta a cómo trabaja la gente.'
+    },
+    {
       id: 'consolidado-grupo',
       titulo: 'Consolidado de grupo y puente al resultado contable',
       corto: 'Puente a contabilidad',
