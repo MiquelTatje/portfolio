@@ -85,11 +85,10 @@ main { position: relative; z-index: 1; }
 @media (max-width: 560px) { .nav a { padding: 0 10px; } .lang a { padding: 0 9px; } .found { font-size: 0; padding: 0 10px; } .found b { font-size: 12px; } }
 
 /* ---------- hero ---------- */
-.hero { height: 440vh; position: relative; }
-.hero.is-static { height: 100vh; }
-.hero-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--paper); }
+.hero { position: relative; height: 100vh; height: 100svh; --foot: max(8vh, 72px); }
+.hero-stage { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
 #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-intro { position: absolute; left: var(--pad); bottom: 8vh; pointer-events: none; }
+.hero-intro { position: absolute; left: var(--pad); bottom: var(--foot); pointer-events: none; }
 .hero-lead {
   font-family: var(--display); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
   font-size: clamp(48px, 11vw, 170px); line-height: .86; letter-spacing: -.01em; margin: 18px 0 22px;
@@ -100,14 +99,34 @@ main { position: relative; z-index: 1; }
 @keyframes bob { 50% { transform: translateY(6px); } }
 
 .caption {
-  position: absolute; left: var(--pad); bottom: 8vh; max-width: 440px; opacity: 0; pointer-events: none;
+  position: absolute; left: var(--pad); bottom: var(--foot); max-width: min(440px, 100% - 2 * var(--pad)); opacity: 0; pointer-events: none;
   background: var(--white); border: var(--b); box-shadow: var(--shadow); padding: 12px 18px 16px;
   transition: opacity .25s, transform .25s;
 }
 .caption .mono { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .caption .mono::before { content: "◎ "; color: var(--blue); }
 .caption p { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(26px, 3vw, 40px); line-height: 1.05; margin-top: 8px; text-shadow: none; }
-.hero-outro { position: absolute; left: 0; right: 0; bottom: 7vh; display: grid; justify-items: center; gap: 22px; opacity: 0; padding: 0 20px; text-align: center; transition: opacity .3s; }
+.hero-outro { position: absolute; left: 0; right: 0; bottom: var(--foot); display: grid; justify-items: center; gap: 22px; opacity: 0; padding: 0 20px; text-align: center; transition: opacity .3s; }
+/* Mando de la animación: pausa / repetir y un tramo por capítulo que se llena con el tiempo. */
+.hero-cols { position: absolute; inset: 0; pointer-events: none; }
+.hero-cols.on .hero-col { pointer-events: auto; }
+.hero-col { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; }
+.hero-col:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.hero-ctrl { position: absolute; right: var(--pad); bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.hero-play {
+  width: 30px; height: 30px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: var(--white); border: var(--b); box-shadow: 2px 2px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.hero-play:active { transform: translate(2px, 2px); box-shadow: none; }
+.hero-play svg { display: none; width: 11px; height: 11px; fill: currentColor; }
+.hero-play[data-state="playing"] .i-pause, .hero-play[data-state="paused"] .i-play, .hero-play[data-state="ended"] .i-replay { display: block; }
+.hero-steps { display: flex; gap: 4px; }
+.hero-step { width: 34px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-step i { position: relative; display: block; height: 4px; overflow: hidden; background: var(--line); transition: background .15s; }
+.hero-step i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(var(--f, 0)); transform-origin: left; }
+.hero-step.on i::after { background: var(--blue); }
+.hero-step:hover i { background: var(--muted); }
+.hero-play:focus-visible, .hero-step:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .punch { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(24px, 3vw, 40px); line-height: 1.1; max-width: 760px; }
 
 /* ---------- botones ---------- */
@@ -131,7 +150,11 @@ h2 {
 /* ---------- cifras: leyenda del atlas ---------- */
 .stats-block { padding-top: 110px; padding-bottom: 40px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 3px solid var(--ink); }
-.stat { display: grid; gap: 6px; align-content: start; padding: 18px 20px 8px; border-left: 1px solid var(--ink); }
+.stat { display: grid; gap: 6px; align-content: start; padding: 18px 20px 8px; border-left: 1px solid var(--ink); color: inherit; text-decoration: none; transition: background .15s; }
+.stat:hover { background: var(--white); }
+.stat:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.stat .go { font-size: 10.5px; color: var(--blue); margin-top: 4px; }
+.stat:hover .go { text-decoration: underline; }
 .stat:first-child { border-left: none; padding-left: 0; }
 .stat b {
   justify-self: start; font-family: var(--display); font-weight: 900; font-stretch: 62%;
@@ -338,6 +361,9 @@ h2 {
   .contact-links .btn { font-size: clamp(14px, 4.4vw, 17px); padding-inline: 18px; max-width: 100%; overflow-wrap: anywhere; }
 }
 .contact-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+.found-end { margin-top: 44px; font-size: 12px; }
+.found-end b { background: var(--yellow); padding: 0 6px; font-variant-numeric: tabular-nums; }
+.found-end + .foot { margin-top: 28px; }
 .foot { margin-top: 80px; font-size: 11px; color: var(--muted); }
 
 /* ---------- ficha del caso ---------- */
@@ -361,6 +387,12 @@ h2 {
 .close:hover { background: var(--ink); color: var(--yellow); }
 .drawer h2 { font-size: clamp(44px, 6vw, 84px); margin-top: 14px; }
 .lead { font-size: 21px; line-height: 1.4; max-width: 640px; }
+.result-first {
+  margin-top: 20px; max-width: 680px; padding: 12px 16px 14px; background: var(--white); border: var(--b); box-shadow: var(--shadow);
+  font-family: var(--display); font-weight: 700; font-stretch: 85%; font-size: 20px; line-height: 1.3;
+}
+.result-first .mono { display: block; margin-bottom: 6px; font-size: 10.5px; font-weight: 600; font-stretch: normal; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); }
+.result-first .mono::before { content: "◎ "; }
 .tags { display: flex; flex-wrap: wrap; gap: 0; margin-top: 18px; }
 .tags span { font: 11px var(--mono); border: 1px solid var(--ink); margin: 0 -1px -1px 0; padding: 0 10px; line-height: 26px; background: var(--white); }
 .case-body { margin-top: 34px; display: grid; background: var(--white); border: var(--b); box-shadow: var(--shadow); }

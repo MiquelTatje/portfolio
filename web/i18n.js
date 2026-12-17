@@ -19,12 +19,11 @@
 
   const UI = {
     es: {
-      hintTouch: '↓ baja para conectarlos',
-      clusters: [
-        ['clientes que dejan de comprar', 'bajas'], ['ofertas que nunca se cierran', 'ofertas'],
-        ['llamadas en la última media hora', 'llamadas'], ['coste atado a la materia prima', 'coste'],
-        ['productos que casi nadie pide', 'cola larga']
-      ],
+      hintTouch: '◎ mira cómo se conectan',
+      openCaseOf: (p, t) => `${p}: abrir el caso «${t}»`,
+      chartHint: '↑ clic en una columna: el caso real que hay detrás', chartHintTouch: '↑ toca una columna: el caso real que hay detrás',
+      heroCtrl: 'Animación', heroPause: 'Pausar la animación', heroPlay: 'Reanudar la animación', heroReplay: 'Repetir la animación',
+      heroChapters: ['Inicio', 'Observación 01', 'Observación 02', 'Observación 03'],
       skyTags: ['SQL', 'Python', 'Power BI', 'DAX', 'ERP', 'API', 'CSV', 'PDF', 'Excel', 'llamadas', 'ofertas', 'costes', 'ventas', 'stock', 'facturas', 'correo'],
       decideHere: '→ decidir aquí',
       whereFirst: '¿DÓNDE MIRAR PRIMERO?',
@@ -100,12 +99,11 @@
       clsOther: (k, b) => `Con k = ${k} la silueta es más baja: hay grupos partidos o mezclados. Prueba k = ${b}.`
     },
     en: {
-      hintTouch: '↓ scroll to connect them',
-      clusters: [
-        ['customers who stop buying', 'churn'], ['quotes that never close', 'quotes'],
-        ['calls in the last half hour', 'calls'], ['cost tied to raw materials', 'cost'],
-        ['products almost nobody orders', 'long tail']
-      ],
+      hintTouch: '◎ watch them connect',
+      openCaseOf: (p, t) => `${p}: open the case “${t}”`,
+      chartHint: '↑ click a column: the real case behind it', chartHintTouch: '↑ tap a column: the real case behind it',
+      heroCtrl: 'Animation', heroPause: 'Pause the animation', heroPlay: 'Resume the animation', heroReplay: 'Replay the animation',
+      heroChapters: ['Start', 'Observation 01', 'Observation 02', 'Observation 03'],
       skyTags: ['SQL', 'Python', 'Power BI', 'DAX', 'ERP', 'API', 'CSV', 'PDF', 'Excel', 'calls', 'quotes', 'costs', 'sales', 'stock', 'invoices', 'email'],
       decideHere: '→ decide here',
       whereFirst: 'WHERE TO LOOK FIRST?',
@@ -191,11 +189,11 @@
     home: 'Home', sections: 'Sections',
     'nav.casos': 'Cases', 'nav.metodo': 'Method', 'nav.proyectos': 'Projects', 'nav.sobre': 'About', 'nav.contacto': 'Contact',
     'lang.label': 'Language',
-    'found.title': 'Connections you have found by moving the cursor',
+    'found.title': 'Connections you have found: with the cursor, in the animation and by opening cases',
     found: '<b id="found">0</b> connections found',
     'hero.h1': 'Scattered data, disconnected. Miquel, Data Analyst: I find the connections that turn data into decisions.',
     'hero.lead': 'Scattered data.<br>Disconnected.',
-    'hero.hint': '◎ hover to see connections &nbsp;·&nbsp; ↓ scroll to sort them',
+    'hero.hint': '◎ hover to see connections',
     obs1: 'Observation 01', obs2: 'Observation 02', obs3: 'Observation 03',
     'cap1': 'Sales, calls, quotes, costs. <mark>Every piece in its place</mark> and <mark class="noise">a lot of noise</mark>.',
     'cap2': 'The connections were already there.<br>You just have to see them.',
@@ -207,6 +205,8 @@
     's2.l': 'Bridge residual', 's2.h': 'management + adjustments − accounting',
     's3.l': 'Errors found', 's3.h': 'in a single QA review',
     's4.l': 'Cases published', 's4.h': 'and counting',
+    'stat.go': 'see the case →', 'stat.goAll': 'see them all →',
+    'contacto.found': 'You have found <b class="found-n">0</b> connections in this portfolio. The next one is in your data.',
     'casos.tag': '02 · Cases', 'casos.h2': 'Every star is<br>a real project.',
     'casos.p': 'The lines are the tools that connect them. Hover over one to see where I used it, drag the dots and click a case to open it.',
     'casos.aria': 'Map of cases and tools',

@@ -43,13 +43,14 @@
      Contador de conexiones encontradas (cabecera)
      ========================================================= */
   const Found = (() => {
-    const set = new Set(), el = $('#found'), box = el.parentElement;
+    const set = new Set(), el = $('#found'), box = el.parentElement, echoes = document.querySelectorAll('.found-n');
     let extra = 0, shown = -1, bumpT = 0;
     const render = () => {
       const n = set.size + extra;
       if (n === shown) return;
       if (n > shown && shown >= 0) { box.classList.add('bump'); clearTimeout(bumpT); bumpT = setTimeout(() => box.classList.remove('bump'), 220); }
       shown = n; el.textContent = U.fmt(n);
+      echoes.forEach(e => { e.textContent = U.fmt(n); });
     };
     return { add(k) { if (!set.has(k)) { set.add(k); render(); } }, extra(n) { if (n !== extra) { extra = n; render(); } }, render };
   })();
@@ -111,11 +112,16 @@
     const sec = $('#hero'), cv = $('#hero-canvas'), ctx = cv.getContext('2d');
     const intro = $('#hero-intro'), outro = $('#hero-outro');
     const caps = [...sec.querySelectorAll('.caption')];
-    if (reduce) sec.classList.add('is-static');
     if (coarse) $('.scroll-hint').textContent = L.hintTouch;
 
     // Patrones ficticios y genéricos: ningún dato real.
-    const CL = [.3, .22, .18, .16, .14].map((w, i) => ({ name: L.clusters[i][0], short: L.clusters[i][1], w }));
+    // Cada patrón lleva a un caso real del mismo tema: el gráfico final es también el índice.
+    // Cada patrón es un caso real y lleva su mismo nombre.
+    const CASE_OF = ['margen-recomendado', 'prevision-anual', 'segmentacion-pricing', 'consolidado-grupo', 'cierre-media-hora'];
+    const CL = [.3, .22, .18, .16, .14].map((w, i) => {
+      const id = CASE_OF[i], item = D.casos.find(x => x.id === id) || D.proyectos.find(x => x.id === id);
+      return { name: item.corto, w, item };
+    });
     const CENTERS = [[.19, .33], [.47, .28], [.79, .34], [.32, .57], [.65, .56]];
     const BRIDGES = [[0, 1], [0, 3], [1, 2], [2, 4], [3, 4]];
     const TAGS = L.skyTags;
@@ -142,28 +148,34 @@
 
       // Constelaciones: cada patrón se agrupa en espiral alrededor de su centro.
       const s = small ? 5 : Math.min(7.5, H / 95);
-      CL.forEach((c, ci) => { c.n = counts[ci]; c.x = W * CENTERS[ci][0]; c.y = H * CENTERS[ci][1]; c.r = s * Math.sqrt(c.n); });
+      CL.forEach((c, ci) => { c.n = counts[ci]; c.x = W * CENTERS[ci][0]; c.y = H * CENTERS[ci][1]; c.r = s * Math.sqrt(c.n); c.dir = ci % 2 ? -1 : 1; });
       pts.forEach(p => {
         if (p.cl < 0) return;
-        const c = CL[p.cl], th = p.q * 2.39996, r = s * Math.sqrt(p.q + .5);
-        p.kx = c.x + Math.cos(th) * r; p.ky = c.y + Math.sin(th) * r;
+        const c = CL[p.cl];
+        p.th = p.q * 2.39996; p.r = s * Math.sqrt(p.q + .5);
+        p.kx = c.x + Math.cos(p.th) * p.r; p.ky = c.y + Math.sin(p.th) * p.r;
       });
 
       // Conexiones ocultas: cada punto se une al más cercano de su patrón (un árbol por patrón).
+      // Cada conexión sale del punto ya conectado (a) hacia el nuevo (b); t marca cuándo le toca
+      // según su distancia al centro del árbol, para que la red se propague desde el centro.
       edges = [];
       CL.forEach((c, ci) => {
-        const g = pts.filter(p => p.cl === ci);
+        const g = pts.filter(p => p.cl === ci), depth = [0], mine = [];
         c.hub = g[0];
         for (let u = 1; u < g.length; u++) {
           let best = 0, bd = Infinity;
           for (let v = 0; v < u; v++) { const d = Math.hypot(g[u].kx - g[v].kx, g[u].ky - g[v].ky); if (d < bd) { bd = d; best = v; } }
-          edges.push({ a: g[u], b: g[best], t: R() });
+          depth[u] = depth[best] + 1;
+          mine.push({ a: g[best], b: g[u], d: depth[u] });
         }
+        const maxD = Math.max(...depth);
+        mine.forEach(e => { e.t = (e.d - 1) / maxD * .9 + R() * .1; e.i = edges.length; edges.push(e); });
       });
 
       // Análisis: cada patrón se convierte en una columna de puntos, de mayor a menor.
       const order = CL.map((c, i) => i).sort((x, y) => CL[y].n - CL[x].n);
-      const k = small ? 3 : 4, chartW = Math.min(W * .8, 820), colW = chartW / CL.length;
+      const k = small ? 3 : 4, chartW = small ? W - 24 : Math.min(W * .8, 820), colW = chartW / CL.length;
       const base = H * .62, maxRows = Math.ceil(CL[order[0]].n / k);
       const d = Math.min(small ? 11 : 13, colW / (k + 1.4), (base - 160) / maxRows);
       const x0 = (W - chartW) / 2;
@@ -173,7 +185,19 @@
         const colX = c.mid - k * d / 2;
         pts.filter(p => p.cl === ci).forEach(p => { p.gx = colX + (p.q % k + .5) * d; p.gy = base - (Math.floor(p.q / k) + .5) * d; });
       });
-      chart = { x0, w: chartW, base, d, top: base - maxRows * d };
+      // Nombre de cada columna, partido en líneas si no cabe en su ancho.
+      ctx.font = `${small ? 8 : 11}px ${MONO}`;
+      CL.forEach(c => {
+        c.lines = [];
+        for (const w of c.name.split(' ')) {
+          const l = c.lines.length - 1;
+          if (l >= 0 && ctx.measureText(`${c.lines[l]} ${w}`).width <= colW - 6) c.lines[l] += ` ${w}`;
+          else c.lines.push(w);
+        }
+      });
+      const foot = base + 22 + (Math.max(...CL.map(c => c.lines.length)) - 1) * 13;
+      chart = { x0, w: chartW, base, d, top: base - maxRows * d, colW, foot };
+      placeCols();
 
       // Etiquetas de fuentes y herramientas que flotan sueltas al principio.
       pts.forEach(p => { p.tag = null; });
@@ -181,10 +205,68 @@
       if (reduce) draw(0);
     }
 
-    function progress() {
-      if (reduce) return 1;
-      const r = sec.getBoundingClientRect(), total = r.height - innerHeight;
-      return total > 0 ? U.clamp(-r.top / total, 0, 1) : 1;
+    // Guion de la animación: [segundo, progreso]. Avanza sola; las mesetas dejan leer cada observación.
+    const SCRIPT = [[0, 0], [2.6, 0], [3.2, .05], [8, .31], [8.8, .31], [11.4, .52], [13, .6], [15.4, .6], [17.8, .85], [19, .85], [19.8, 1]];
+    const END = SCRIPT[SCRIPT.length - 1][0];
+    const CHAPTERS = [0, 3.2, 8.8, 15.4, END]; // inicio · observación 01 · 02 · 03 (y cierre)
+    const scripted = t => {
+      for (let i = 1; i < SCRIPT.length; i++) {
+        const [t1, p1] = SCRIPT[i];
+        if (t <= t1) { const [t0, p0] = SCRIPT[i - 1]; return U.lerp(p0, p1, (t - t0) / (t1 - t0)); }
+      }
+      return 1;
+    };
+    // El reloj marca a dónde ir; lo que se dibuja lo sigue con inercia, así los saltos también se ven fluidos.
+    let clock = 0, shown = 0, last = 0, playing = !reduce, jumping = false;
+    function tick(t) {
+      const dt = last ? Math.min(t - last, 50) / 1000 : 0;
+      last = t;
+      const r = sec.getBoundingClientRect(), seen = (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+      if (playing && seen > .5) { clock = Math.min(clock + dt, END); if (clock >= END) playing = false; }
+      const target = scripted(clock);
+      shown += (target - shown) * (1 - Math.exp(-dt / .18));
+      if (Math.abs(target - shown) < 1e-4) shown = target;
+      // En un salto (capítulo o repetir) no se enseñan los textos de las fases que se cruzan.
+      jumping = Math.abs(target - shown) > .03;
+      syncCtrl();
+      return shown;
+    }
+
+    // Controles: pausa / reproducir / repetir y un salto a cada capítulo.
+    const ctrl = $('#hero-ctrl');
+    let play = null, steps = [], ctrlState = '';
+    if (!reduce) {
+      ctrl.hidden = false;
+      ctrl.setAttribute('aria-label', L.heroCtrl);
+      ctrl.innerHTML = `
+        <button type="button" class="hero-play">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1 11 6l-8.5 5z"/></svg>
+          <svg class="i-replay" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.2 7.4A4.4 4.4 0 1 1 9 2.9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.2 .6v4.2H7z"/></svg>
+        </button>
+        <span class="hero-steps">${L.heroChapters.map((c, i) => `<button type="button" class="hero-step" data-i="${i}" aria-label="${U.esc(c)}"><i></i></button>`).join('')}</span>`;
+      play = ctrl.querySelector('.hero-play');
+      steps = [...ctrl.querySelectorAll('.hero-step')];
+      play.addEventListener('click', () => {
+        if (clock >= END) clock = 0;
+        playing = !playing;
+        syncCtrl();
+      });
+      steps.forEach(b => b.addEventListener('click', () => { clock = CHAPTERS[+b.dataset.i]; playing = true; syncCtrl(); }));
+    }
+    function syncCtrl() {
+      if (!play) return;
+      const state = playing ? 'playing' : clock >= END ? 'ended' : 'paused';
+      if (state !== ctrlState) {
+        ctrlState = state;
+        play.dataset.state = state;
+        play.setAttribute('aria-label', state === 'playing' ? L.heroPause : state === 'ended' ? L.heroReplay : L.heroPlay);
+      }
+      steps.forEach((b, i) => {
+        const f = U.clamp((clock - CHAPTERS[i]) / (CHAPTERS[i + 1] - CHAPTERS[i]), 0, 1), cur = f > 0 && f < 1;
+        b.style.setProperty('--f', f.toFixed(3));
+        if (b.classList.contains('on') !== cur) { b.classList.toggle('on', cur); b.toggleAttribute('aria-current', cur); }
+      });
     }
 
     function label(text, x, y, font, color, bg, align = 'center') {
@@ -210,8 +292,9 @@
 
     function draw(t) {
       if (!W) return;
-      const p = progress();
-      const a = U.ease(U.seg(p, .04, .3)), b = U.ease(U.seg(p, .34, .6)), c = U.ease(U.seg(p, .64, .86));
+      const p = reduce ? 1 : tick(t);
+      // a: aparecen las conexiones · b: se forman las galaxias · d: se tienden los puentes · c: se ordenan
+      const a = U.ease(U.seg(p, .04, .3)), b = U.ease(U.seg(p, .34, .52)), d = U.seg(p, .52, .6), c = U.ease(U.seg(p, .64, .86));
       const s = t * .001, drift = (1 - b) * 7;
       ctx.clearRect(0, 0, W, H);
       graticule(1 - c * .7);
@@ -219,31 +302,55 @@
       // Posiciones del momento
       for (const q of pts) {
         const wx = q.cx + Math.sin(s * .6 + q.ph) * drift, wy = q.cy + Math.cos(s * .5 + q.ph * 1.3) * drift;
-        q.hot = false;
+        q.hot = false; q.flash = 0;
         if (q.cl < 0) { q.x = wx; q.y = wy + a * 40; q.al = q.mag * (1 - a); }
         else {
-          q.x = U.lerp(U.lerp(wx, q.kx, b), q.gx, c);
-          q.y = U.lerp(U.lerp(wy, q.ky, b), q.gy, c);
+          // Cada galaxia gira sobre su centro y respira despacio. El núcleo se adelanta y vuelve
+          // (sin acumularse), así los brazos se curvan como en una espiral pero nunca se enredan.
+          const G = CL[q.cl], th = q.th + G.dir * (.14 * s + .55 * (1 - q.r / G.r) * Math.sin(s * .35 + q.cl)), br = 1 + .035 * Math.sin(s * .9 + q.cl * 1.7);
+          const kx = G.x + Math.cos(th) * q.r * br, ky = G.y + Math.sin(th) * q.r * br;
+          q.x = U.lerp(U.lerp(wx, kx, b), q.gx, c);
+          q.y = U.lerp(U.lerp(wy, ky, b), q.gy, c);
           q.al = U.lerp(q.mag, 1, Math.max(a * .5, b));
         }
       }
 
-      // Conexiones que se revelan al bajar
-      const eAlpha = (.1 + .6 * b) * (1 - c);
-      ctx.lineWidth = 1;
+      // Conexiones: se propagan desde el centro de cada patrón, cada vez más deprisa, como una
+      // reacción en cadena. Una chispa azul abre cada línea y el punto al que llega se enciende.
+      const r = Math.pow(U.seg(p, .05, .3), 1.5), WIN = .14, eAlpha = (.22 + .48 * b) * (1 - c), sparks = [];
+      if (r > 0 && r < .12) CL.forEach(cl => { cl.hub.flash = 1 - r / .12; });
       for (const e of edges) {
-        const f = U.clamp((a - e.t * .7) / .3, 0, 1);
+        const start = e.t * (1 - WIN), f = U.clamp((r - start) / WIN, 0, 1);
         if (f <= 0 || eAlpha <= .01) continue;
-        ctx.strokeStyle = U.rgba(COL.ink, eAlpha);
-        ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(U.lerp(e.a.x, e.b.x, f), U.lerp(e.a.y, e.b.y, f)); ctx.stroke();
+        const ex = U.lerp(e.a.x, e.b.x, f), ey = U.lerp(e.a.y, e.b.y, f);
+        ctx.lineWidth = 1; ctx.strokeStyle = U.rgba(COL.ink, eAlpha);
+        ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(ex, ey); ctx.stroke();
+        if (f < 1) { sparks.push(ex, ey); continue; }
+        if (!jumping && !reduce) Found.add(`e${e.i}`);
+        const glow = 1 - (r - start - WIN) / .08;
+        if (glow > 0 && r < 1) {
+          ctx.lineWidth = 1.5; ctx.strokeStyle = U.rgba(COL.blue, .85 * glow);
+          ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(ex, ey); ctx.stroke();
+          e.b.flash = Math.max(e.b.flash, glow);
+        }
       }
 
-      // Puentes entre patrones: la conexión que nadie había visto
-      const bA = b * (1 - c);
-      if (bA > .01) {
-        ctx.strokeStyle = U.rgba(COL.blue, bA); ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
-        BRIDGES.forEach(([i, j]) => { const A = CL[i].hub, B = CL[j].hub; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); });
-        ctx.setLineDash([]);
+      // Puentes entre patrones: la conexión que nadie había visto. Se tienden uno a uno cuando
+      // las galaxias ya están formadas y después los recorre un pulso de luz.
+      const bA = 1 - c;
+      if (d > 0 && bA > .01) {
+        ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -s * 14;
+        BRIDGES.forEach(([i, j], k) => {
+          const A = CL[i].hub, B = CL[j].hub, f = U.ease(U.clamp((d - k * .16) / .36, 0, 1));
+          if (f <= 0) return;
+          const ex = U.lerp(A.x, B.x, f), ey = U.lerp(A.y, B.y, f);
+          ctx.strokeStyle = U.rgba(COL.blue, bA);
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(ex, ey); ctx.stroke();
+          if (f < 1) { sparks.push(ex, ey); return; }
+          const u = (s * .4 + k * .37) % 1;
+          sparks.push(U.lerp(A.x, B.x, u), U.lerp(A.y, B.y, u));
+        });
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;
       }
 
       // La lente: conexiones entre puntos cercanos del mismo patrón que caen bajo el cursor.
@@ -265,14 +372,23 @@
       }
 
       // Puntos
+      const blueCol = colHover >= 0 ? colHover : CL.findIndex(cl => cl.rank === 0);
       for (const q of pts) {
         if (q.al <= .01) continue;
-        const top = q.cl >= 0 && CL[q.cl].rank === 0 && c > .3;
-        const col = q.cl < 0 ? COL.red : (q.hot || top) ? COL.blue : COL.ink;
-        ctx.globalAlpha = q.hot ? 1 : q.al;
-        shape(ctx, q.k, q.x, q.y, U.lerp(q.sz, chart.d * .7, c) * (q.hot ? 1.3 : 1), col);
+        // Solo una columna en azul: la que señala el cursor o, si no hay ninguna, la primera.
+        const top = q.cl >= 0 && c > .3 && q.cl === blueCol;
+        const lit = q.hot || q.flash > .5;
+        const col = q.cl < 0 ? COL.red : (lit || top) ? COL.blue : COL.ink;
+        ctx.globalAlpha = lit ? 1 : Math.max(q.al, q.flash);
+        shape(ctx, q.k, q.x, q.y, U.lerp(q.sz, chart.d * .7, c) * (q.hot ? 1.3 : 1 + .5 * q.flash), col);
       }
       ctx.globalAlpha = 1;
+
+      // Chispas: la punta de cada conexión que se está abriendo y los pulsos de los puentes.
+      for (let k = 0; k < sparks.length; k += 2) {
+        ctx.fillStyle = U.rgba(COL.blue, .22 * (1 - c)); ctx.beginPath(); ctx.arc(sparks[k], sparks[k + 1], 7, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = U.rgba(COL.blue, 1 - c); ctx.beginPath(); ctx.arc(sparks[k], sparks[k + 1], 2.6, 0, 6.2832); ctx.fill();
+      }
 
       // Etiquetas sueltas de fuentes (se apagan al conectar)
       const tA = (1 - a) * (1 - b);
@@ -286,7 +402,7 @@
       const lA = U.seg(b, .6, 1) * (1 - U.seg(c, 0, .3));
       if (lA > .01) {
         ctx.globalAlpha = lA;
-        CL.forEach(cl => label(small ? cl.short : cl.name, cl.x, cl.y + cl.r + 18, `${small ? 10 : 11}px ${MONO}`, COL.ink, COL.paper));
+        CL.forEach(cl => label(cl.name, cl.x, cl.y + cl.r + 18, `${small ? 10 : 11}px ${MONO}`, COL.ink, COL.paper));
         ctx.globalAlpha = 1;
       }
 
@@ -296,11 +412,18 @@
         ctx.globalAlpha = cA;
         ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(chart.x0, chart.base + 3); ctx.lineTo(chart.x0 + chart.w, chart.base + 3); ctx.stroke();
-        const f = `${small ? 9 : 11}px ${MONO}`;
-        CL.forEach(cl => {
-          label(cl.short, cl.mid, chart.base + 22, f, COL.ink, null);
-          label(String(cl.n), cl.mid, cl.top - 9, f, cl.rank === 0 ? COL.blue : COL.muted, null);
+        const f = `${small ? 8 : 11}px ${MONO}`;
+        CL.forEach((cl, i) => {
+          if (i === colHover && cl.item) {
+            const x0 = cl.mid - chart.colW / 2 + 4, y0 = cl.top - 22;
+            ctx.strokeStyle = COL.blue; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+            ctx.strokeRect(x0, y0, chart.colW - 8, chart.foot + 12 - y0); ctx.setLineDash([]);
+          }
+          const on = i === colHover && cl.item;
+          cl.lines.forEach((ln, k) => label(on && k === cl.lines.length - 1 ? `${ln} →` : ln, cl.mid, chart.base + 22 + k * 13, on ? `700 ${f}` : f, COL.ink, on ? COL.yellow : null));
+          label(String(cl.n), cl.mid, cl.top - 9, f, i === blueCol ? COL.blue : COL.muted, null);
         });
+        if (colHover < 0 && p > .9) label(coarse ? L.chartHintTouch : L.chartHint, W / 2, chart.foot + 24, `${small ? 9 : 10}px ${MONO}`, COL.muted, null);
         const first = CL.find(cl => cl.rank === 0);
         label(L.decideHere, first.mid, first.top - 34, `700 ${small ? 10 : 12}px ${MONO}`, COL.ink, COL.yellow);
         const ty = Math.max(80, chart.top - 92);
@@ -316,14 +439,42 @@
       // Textos DOM por fase
       intro.style.opacity = 1 - U.seg(p, 0, .04);
       caps.forEach(el => {
-        const on = p > +el.dataset.a + .015 && p < +el.dataset.b - .015;
+        const on = !jumping && p > +el.dataset.a + .015 && p < +el.dataset.b - .015;
         el.style.opacity = on ? 1 : 0;
         el.style.transform = `translateY(${on ? 0 : 10}px)`;
       });
-      const oo = p > .9;
+      const oo = !jumping && p > .9;
       outro.style.opacity = oo ? 1 : 0;
       outro.style.pointerEvents = oo ? 'auto' : 'none';
+      setCols(oo);
     }
+
+    // Botones invisibles sobre cada columna: dan teclado, foco y toque sin tocar el canvas.
+    const cols = $('#hero-cols');
+    let colHover = -1, colsOn = null;
+    cols.innerHTML = CL.map((cl, i) => cl.item ? `<button type="button" class="hero-col" data-i="${i}" tabindex="-1" aria-label="${U.esc(L.openCaseOf(cl.name, cl.item.titulo))}"></button>` : '').join('');
+    const colBtns = [...cols.querySelectorAll('.hero-col')];
+    function placeCols() {
+      colBtns.forEach(b => {
+        const cl = CL[+b.dataset.i], top = cl.top - (cl.rank === 0 ? 48 : 26);
+        Object.assign(b.style, { left: `${cl.mid - chart.colW / 2}px`, width: `${chart.colW}px`, top: `${top}px`, height: `${chart.foot + 12 - top}px` });
+      });
+    }
+    function setCols(on) {
+      if (on === colsOn) return;
+      colsOn = on;
+      cols.classList.toggle('on', on);
+      colBtns.forEach(b => { b.tabIndex = on ? 0 : -1; b.toggleAttribute('aria-hidden', !on); });
+      if (!on) colHover = -1;
+    }
+    colBtns.forEach(b => {
+      const i = +b.dataset.i, open = () => (D.casos.includes(CL[i].item) ? openCase : openProject)(CL[i].item.id);
+      b.addEventListener('pointerenter', () => { colHover = i; });
+      b.addEventListener('pointerleave', () => { if (colHover === i) colHover = -1; });
+      b.addEventListener('focus', () => { colHover = i; });
+      b.addEventListener('blur', () => { if (colHover === i) colHover = -1; });
+      b.addEventListener('click', open);
+    });
 
     sec.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.in = true; });
     sec.addEventListener('pointerleave', () => { mouse.in = false; });
@@ -610,6 +761,7 @@
   }
   function openDrawer(html, hash) {
     lastFocus = document.activeElement;
+    Found.add(`open:${hash}`);
     body.innerHTML = html;
     dtab.textContent = `${L.card} · ${hash} · ${coords(hash)}`;
     drawer.scrollTop = 0;
@@ -638,6 +790,8 @@
     const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     return 0.299 * r + 0.587 * g + 0.114 * b > 150;
   }
+  // El resultado va arriba, justo debajo del resumen: es lo primero que hay que leer.
+  const resultFirst = v => v ? `<p class="result-first"><span class="mono">${L.sec.resultado}</span>${U.esc(v)}</p>` : '';
   function openCase(id) {
     const c = D.casos.find(x => x.id === id);
     if (!c) return;
@@ -647,13 +801,13 @@
       <p class="tag mono" style="background:${D.tipos[c.tipo]};color:${light ? '#111' : '#fff'}">${U.esc(c.tipo)} · ${L.caseTag}</p>
       <h2 id="drawer-title">${U.esc(c.titulo)}</h2>
       <p class="lead">${U.esc(c.resumen)}</p>
+      ${resultFirst(c.resultado)}
       <div class="tags">${c.etiquetas.map(t => `<span>${U.esc(t)}</span>`).join('')}</div>
       ${c.demo ? '<div class="demo" id="demo-root"></div>' : ''}
       <dl class="case-body">
         ${sec(L.sec.contexto, U.esc(c.contexto))}
         ${sec(L.sec.reto, U.esc(c.reto))}
         ${sec(L.sec.enfoque, `<ul>${c.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
-        ${sec(L.sec.resultado, U.esc(c.resultado))}
         ${sec(L.sec.validacion, U.esc(c.validacion))}
         ${sec(L.sec.aprendizaje, `<blockquote>${U.esc(c.aprendizaje)}</blockquote>`)}
       </dl>`, c.id);
@@ -677,13 +831,13 @@
       <p class="tag mono" style="background:var(--blue)">${L.project} · ${U.esc(p.tipo)}</p>
       <h2 id="drawer-title">${U.esc(p.titulo)}</h2>
       <p class="lead">${U.esc(p.resumen)}</p>
+      ${resultFirst(p.resultado)}
       <div class="tags">${p.etiquetas.map(t => `<span>${U.esc(t)}</span>`).join('')}</div>
       ${p.imagen ? `<figure class="proj-fig"><img src="${p.imagen.src}" alt="${U.esc(p.imagen.alt)}"><figcaption class="mono">${U.esc(p.imagen.pie)}</figcaption></figure>` : ''}
       ${p.demo ? '<div class="demo" id="demo-root"></div>' : ''}
       <dl class="case-body">
         ${sec(L.sec.pregunta, U.esc(p.pregunta))}
         ${sec(L.sec.enfoque, `<ul>${p.enfoque.map(e => `<li>${U.esc(e)}</li>`).join('')}</ul>`)}
-        ${sec(L.sec.resultado, U.esc(p.resultado))}
         ${sec(L.sec.hallazgo, U.esc(p.hallazgo))}
         ${sec(L.sec.validacion, U.esc(p.validacion))}
         ${sec(L.sec.limites, U.esc(p.limites))}

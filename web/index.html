@@ -42,21 +42,21 @@
     <a href="#sobre-mi" data-nav="sobre-mi" data-i18n="nav.sobre">Sobre mí</a>
     <a href="#contacto" data-nav="contacto" data-i18n="nav.contacto">Contacto</a>
   </nav>
-  <span class="found mono" title="Conexiones que has encontrado moviendo el cursor" data-i18n-attr="title:found.title" data-i18n="found"><b id="found">0</b> conexiones encontradas</span>
+  <span class="found mono" title="Conexiones que has encontrado: con el cursor, en la animación y abriendo casos" data-i18n-attr="title:found.title" data-i18n="found"><b id="found">0</b> conexiones encontradas</span>
   <div class="lang mono" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.label"><a data-lang="es" lang="es" hreflang="es">ES</a><a data-lang="en" lang="en" hreflang="en">EN</a></div>
 </header>
 
 <main id="top">
   <!-- 01 · Del universo inconexo a la decisión -->
   <section id="hero" class="hero">
-    <div class="hero-sticky">
+    <div class="hero-stage">
       <canvas id="hero-canvas" aria-hidden="true"></canvas>
       <h1 class="sr-only" data-i18n="hero.h1">Datos sueltos, sin conexión. Miquel, Data Analyst: encuentro las conexiones que convierten datos en decisiones.</h1>
 
       <div class="hero-intro" id="hero-intro">
         <p class="tag mono">Miquel · Data Analyst</p>
         <p class="hero-lead" data-i18n="hero.lead">Datos sueltos.<br>Sin conexión.</p>
-        <p class="scroll-hint mono" data-i18n="hero.hint">◎ pasa el cursor para ver conexiones &nbsp;·&nbsp; ↓ baja para ordenarlas</p>
+        <p class="scroll-hint mono" data-i18n="hero.hint">◎ pasa el cursor para ver conexiones</p>
       </div>
 
       <div class="caption" data-a="0.05" data-b="0.33">
@@ -76,16 +76,19 @@
         <p class="punch" data-i18n="punch">Encuentro las <mark>conexiones</mark> que convierten datos en decisiones.</p>
         <a class="btn" href="#casos" data-i18n="seeCases">Ver los casos →</a>
       </div>
+
+      <div class="hero-cols" id="hero-cols"></div>
+      <div class="hero-ctrl" id="hero-ctrl" role="group" hidden></div>
     </div>
   </section>
 
   <!-- Cifras -->
   <section class="block stats-block" id="cifras" aria-label="Cifras" data-i18n-attr="aria-label:figures">
     <div class="stats">
-      <div class="stat"><b data-count="-38" data-suffix=" %" data-i18n-attr="data-suffix:pctSuffix">0</b><span class="lbl mono" data-i18n="s1.l">Memoria del modelo</span><span class="how mono" data-i18n="s1.h">después ÷ antes − 1</span></div>
-      <div class="stat"><b data-count="0" data-from="100">100</b><span class="lbl mono" data-i18n="s2.l">Residual del puente</span><span class="how mono" data-i18n="s2.h">gestión + ajustes − contable</span></div>
-      <div class="stat"><b data-count="10">0</b><span class="lbl mono" data-i18n="s3.l">Errores encontrados</span><span class="how mono" data-i18n="s3.h">en una sola revisión de QA</span></div>
-      <div class="stat"><b data-count="9" id="stat-casos">0</b><span class="lbl mono" data-i18n="s4.l">Casos publicados</span><span class="how mono" data-i18n="s4.h">y subiendo</span></div>
+      <a class="stat" href="#rediseno-informe"><b data-count="-38" data-suffix=" %" data-i18n-attr="data-suffix:pctSuffix">0</b><span class="lbl mono" data-i18n="s1.l">Memoria del modelo</span><span class="how mono" data-i18n="s1.h">después ÷ antes − 1</span><span class="go mono" data-i18n="stat.go">ver el caso →</span></a>
+      <a class="stat" href="#consolidado-grupo"><b data-count="0" data-from="100">100</b><span class="lbl mono" data-i18n="s2.l">Residual del puente</span><span class="how mono" data-i18n="s2.h">gestión + ajustes − contable</span><span class="go mono" data-i18n="stat.go">ver el caso →</span></a>
+      <a class="stat" href="#rediseno-informe"><b data-count="10">0</b><span class="lbl mono" data-i18n="s3.l">Errores encontrados</span><span class="how mono" data-i18n="s3.h">en una sola revisión de QA</span><span class="go mono" data-i18n="stat.go">ver el caso →</span></a>
+      <a class="stat" href="#casos"><b data-count="9" id="stat-casos">0</b><span class="lbl mono" data-i18n="s4.l">Casos publicados</span><span class="how mono" data-i18n="s4.h">y subiendo</span><span class="go mono" data-i18n="stat.goAll">verlos todos →</span></a>
     </div>
   </section>
 
@@ -208,6 +211,7 @@
       <a class="btn" href="https://www.linkedin.com/in/miqueltatjefernandez/" target="_blank" rel="noopener">LinkedIn →</a>
       <a class="btn ghost" href="mailto:miquel.tatje.fernandez@gmail.com">miquel.tatje.fernandez@gmail.com</a>
     </div>
+    <p class="found-end mono" data-i18n="contacto.found">Has encontrado <b class="found-n">0</b> conexiones en este portfolio. La siguiente está en tus datos.</p>
     <p class="foot mono" data-i18n="contacto.foot">Todos los casos están anonimizados. Los gráficos usan datos ficticios.</p>
   </section>
 </main>
