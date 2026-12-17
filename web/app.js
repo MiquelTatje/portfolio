@@ -507,6 +507,7 @@
      ========================================================= */
   function initGraph() {
     const cv = $('#graph'), ctx = cv.getContext('2d'), tip = $('#tooltip'), wrap = $('#graph-wrap');
+    if (coarse) $('[data-i18n="casos.p"]').textContent = L.graphHintTouch;
     const items = [...D.casos, ...D.notas];
     const skills = [...new Set(items.flatMap(x => x.etiquetas))];
     const nodes = [], links = [], byId = {};
@@ -604,7 +605,11 @@
         ctx.lineWidth = on && focus ? 2 : 1;
         ctx.beginPath(); ctx.moveTo(l.a.x, l.a.y); ctx.lineTo(l.b.x, l.b.y); ctx.stroke();
       }
-      const small = W < 600, placed = [];
+      // Las etiquetas se dibujan después de todos los puntos, para que ningún punto tape un nombre.
+      const small = W < 600, later = [];
+      // Los círculos de los casos cuentan como ocupados: una etiqueta no se coloca encima de otro caso.
+      const placed = nodes.filter(n => n.kind === 'caso').map(n => ({ x: n.x - n.r - 6, y: n.y + 3, w: 2 * n.r + 12 }));
+      const deferLabel = (...args) => { const a = ctx.globalAlpha; later.push(() => { ctx.globalAlpha = a; label(...args); }); };
       nodes.forEach((n, i) => {
         const dim = (hl && !hl.has(n)) || !matches(n);
         ctx.globalAlpha = dim ? 0.15 : 1;
@@ -620,21 +625,22 @@
             [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dy]) => { ctx.moveTo(n.x + dx * (r + 6), n.y + dy * (r + 6)); ctx.lineTo(n.x + dx * (r + 16), n.y + dy * (r + 16)); });
             ctx.stroke();
           }
-          label(n.label, n.x + r + 12, n.y + 4, `800 ${small ? 13 : 16}px ${DISPLAY}`, COL.ink, n === hover ? COL.yellow : COL.white, r + 12, placed);
+          deferLabel(n.label, n.x + r + 12, n.y + 4, `800 ${small ? 13 : 16}px ${DISPLAY}`, COL.ink, n === hover ? COL.yellow : COL.white, r + 12, placed);
         } else if (n.kind === 'skill') {
           const on = n === hover || filter === n.id;
           ctx.fillStyle = on ? COL.blue : COL.white; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.2832); ctx.fill();
           ctx.strokeStyle = on ? COL.blue : COL.ink; ctx.lineWidth = 1.5; ctx.stroke();
           // En móvil las herramientas solo llevan nombre cuando están resaltadas: si no, tapan los casos.
-          if (!small || on || (hl && hl.has(n))) label(n.label, n.x + n.r + 6, n.y + 3, `10px ${MONO}`, on ? COL.blue : COL.muted, null, n.r + 6);
+          if (!small || on || (hl && hl.has(n))) deferLabel(n.label, n.x + n.r + 6, n.y + 3, `10px ${MONO}`, on ? COL.blue : COL.muted, null, n.r + 6);
         } else {
           const tw = 0.6 + 0.4 * Math.sin(t * 0.003 + i * 2.1);
           ctx.globalAlpha *= tw;
           ctx.fillStyle = COL.red; ctx.font = `700 ${n === hover ? 20 : 15}px ${MONO}`; ctx.textAlign = 'center';
           ctx.fillText('✱', n.x, n.y + 5);
-          if (hl && hl.has(n) && n !== hover) { ctx.globalAlpha = 1; label(n.label, n.x + 10, n.y + 4, `11px ${MONO}`, COL.ink, COL.yellow, 10); }
+          if (hl && hl.has(n) && n !== hover) { ctx.globalAlpha = 1; deferLabel(n.label, n.x + 10, n.y + 4, `11px ${MONO}`, COL.ink, COL.yellow, 10); }
         }
       });
+      later.forEach(f => f());
       ctx.globalAlpha = 1;
     }
 
@@ -642,7 +648,8 @@
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       let best = null, bd = Infinity;
       for (const n of nodes) {
-        const d = Math.hypot(n.x - x, n.y - y), hit = n.r + 9;
+        // Con el dedo el blanco es más grande: un punto de 8 px no se acierta.
+        const d = Math.hypot(n.x - x, n.y - y), hit = n.r + (coarse ? 18 : 9);
         if (d < hit && d < bd) { best = n; bd = d; }
       }
       return { n: best, x, y };
@@ -664,11 +671,13 @@
 
     cv.addEventListener('pointermove', e => {
       const { n, x, y } = at(e);
-      if (drag) { drag.x = x; drag.y = y; if (down && Math.hypot(x - down.x, y - down.y) > 4) down.moved = true; return; }
+      if (drag) { drag.x = x; drag.y = y; if (down && Math.hypot(x - down.x, y - down.y) > (coarse ? 10 : 4)) down.moved = true; return; }
       hover = n; cv.style.cursor = n ? (n.kind === 'skill' ? 'pointer' : 'grab') : 'default';
       showTip(n, x, y);
     });
     cv.addEventListener('pointerleave', () => { if (!drag) { hover = null; showTip(null); } });
+    // Al deslizar el dedo en vertical el navegador se queda el gesto para hacer scroll: se suelta el punto.
+    cv.addEventListener('pointercancel', () => { drag = null; down = null; hover = null; showTip(null); });
     cv.addEventListener('pointerdown', e => {
       const { n, x, y } = at(e);
       if (!n) return;
@@ -715,7 +724,6 @@
     list.addEventListener('keydown', e => { const r = e.target.closest('tr[data-id]'); if (r && e.key === 'Enter') openCase(r.dataset.id); });
     renderList();
 
-    // En el móvil la lista va primero: los nodos son pequeños para el dedo y el mapa queda como opción.
     function showList(on) {
       list.hidden = !on; wrap.hidden = on;
       $('#view-toggle').textContent = on ? L.asMap : L.asList;
@@ -727,7 +735,6 @@
       if (!oldW || !oldH) nodes.forEach(n => { n.x = W / 2 + (R() - 0.5) * W * 0.6; n.y = H / 2 + (R() - 0.5) * H * 0.6; });
       else nodes.forEach(n => { n.x *= W / oldW; n.y *= H / oldH; });
     }
-    if (matchMedia('(max-width: 560px)').matches) showList(true);
 
     let rt;
     addEventListener('resize', () => {

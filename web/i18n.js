@@ -21,6 +21,7 @@
     es: {
       hintTouch: '◎ mira cómo se conectan',
       openCaseOf: (p, t) => `${p}: abrir el caso «${t}»`,
+      graphHintTouch: 'Las líneas son las herramientas que los unen. Toca una para ver dónde la he usado y toca un caso para abrirlo.',
       chartHint: '↑ clic en una columna: el caso real que hay detrás', chartHintTouch: '↑ toca una columna: el caso real que hay detrás',
       heroCtrl: 'Animación', heroPause: 'Pausar la animación', heroPlay: 'Reanudar la animación', heroReplay: 'Repetir la animación',
       heroChapters: ['Inicio', 'Observación 01', 'Observación 02', 'Observación 03'],
@@ -101,6 +102,7 @@
     en: {
       hintTouch: '◎ watch them connect',
       openCaseOf: (p, t) => `${p}: open the case “${t}”`,
+      graphHintTouch: 'The lines are the tools that connect them. Tap one to see where I used it and tap a case to open it.',
       chartHint: '↑ click a column: the real case behind it', chartHintTouch: '↑ tap a column: the real case behind it',
       heroCtrl: 'Animation', heroPause: 'Pause the animation', heroPlay: 'Resume the animation', heroReplay: 'Replay the animation',
       heroChapters: ['Start', 'Observation 01', 'Observation 02', 'Observation 03'],
